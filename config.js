@@ -26,8 +26,8 @@ window.ONE_KEBDA = {
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=ONE+KEBDA+Mit+Ghamr",
 
     /* المواعيد — دي بيانات مؤقتة (placeholder) عدّلها لمواعيدك الحقيقية */
-    hoursText: "يومياً من 11 الصبح لحد 2 بعد منتصف الليل",
-    openHour: 11,   /* ساعة الفتح (24 ساعة) */
+    hoursText: "يومياً من 2 الظهر لحد 2 بعد منتصف الليل",
+    openHour: 14,   /* ساعة الفتح (24 ساعة) */
     closeHour: 2,   /* ساعة القفل (لو أقل من ساعة الفتح يعني القفل بعد منتصف الليل) */
 
     /* التوصيل */
