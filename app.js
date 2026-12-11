@@ -10,6 +10,8 @@
   var STORE = 'onekebda.cart.v1';
 
   var cart = loadCart();
+  var BREAD_KEY = 'onekebda.bread.v1';
+  var bread = loadBread();
   var mode = R.delivery === false ? 'pickup' : 'delivery';
   var pendingItem = null;
   var lastWaUrl = '';
@@ -37,6 +39,30 @@
   }
   function saveCart() {
     try { localStorage.setItem(STORE, JSON.stringify(cart)); } catch (e) {}
+  }
+
+  /* ---------------- العيش (فينو / بلدي) ---------------- */
+  function loadBread() {
+    try {
+      var b = JSON.parse(localStorage.getItem(BREAD_KEY) || '{}');
+      return { fino: Math.max(0, Number(b.fino) || 0), baladi: Math.max(0, Number(b.baladi) || 0) };
+    } catch (e) { return { fino: 0, baladi: 0 }; }
+  }
+  function saveBread() {
+    try { localStorage.setItem(BREAD_KEY, JSON.stringify(bread)); } catch (e) {}
+  }
+  function breadTotal() { return bread.fino + bread.baladi; }
+  function needBread() {
+    for (var i = 0; i < cart.length; i++) if (cart[i].id.indexOf('s0i') === 0) return true;
+    return false;
+  }
+  function renderBread() {
+    if (!$('#qtyFino')) return;
+    $('#qtyFino').textContent = bread.fino;
+    $('#qtyBaladi').textContent = bread.baladi;
+    $('#breadTotal').textContent = needBread()
+      ? 'إجمالي العيش: ' + breadTotal()
+      : (breadTotal() > 0 ? 'إجمالي العيش: ' + breadTotal() : 'اختياري — طلبك مفيهوش سندوتشات');
   }
 
   /* ---------------- فهرسة المنيو ---------------- */
@@ -254,6 +280,7 @@
     if (noteActive()) tt.appendChild(el('div', 'pay-note', R.deliveryNote));
 
     renderOrderSum();
+    renderBread();
   }
 
   function row(label, value) {
@@ -370,6 +397,11 @@
       ok = false;
     } else setErr('phone', '');
 
+    if (needBread() && breadTotal() === 0) {
+      setErr('bread', 'اختار العيش: فينو أو بلدي (أو الاتنين)');
+      ok = false;
+    } else setErr('bread', '');
+
     var addr = $('#fAddress').value.trim();
     if (mode === 'delivery' && addr.length < 6) {
       setErr('address', 'اكتب العنوان بالتفصيل عشان الطلب يوصلك');
@@ -398,6 +430,12 @@
     lines.push('*الإجمالي: ' + t.total + ' ج.م*');
     if (noteActive()) lines.push('⚠️ ' + R.deliveryNote);
     lines.push('--------------------------');
+    if (breadTotal() > 0) {
+      var bp = [];
+      if (bread.fino) bp.push('فينو ×' + bread.fino);
+      if (bread.baladi) bp.push('بلدي ×' + bread.baladi);
+      lines.push('*العيش:* ' + bp.join('، '));
+    }
     lines.push('*طريقة الاستلام:* ' + (mode === 'delivery' ? 'توصيل' : 'استلام من الفرع'));
     lines.push('*الاسم:* ' + name);
     lines.push('*الموبايل:* ' + phone);
@@ -524,6 +562,19 @@
       renderCart();
     });
 
+    $('#w-bread').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      var wrap = b.closest('[data-bread]');
+      if (!wrap) return;
+      var k = wrap.getAttribute('data-bread');
+      if (b.classList.contains('bplus')) bread[k] = Math.min(50, bread[k] + 1);
+      else bread[k] = Math.max(0, bread[k] - 1);
+      saveBread();
+      renderBread();
+      setErr('bread', '');
+    });
+
     $('#orderForm').addEventListener('submit', submitOrder);
 
     $('#reopenWa').addEventListener('click', function () {
@@ -531,6 +582,9 @@
     });
     $('#newOrder').addEventListener('click', function () {
       clearCart();
+      bread = { fino: 0, baladi: 0 };
+      saveBread();
+      renderBread();
       closeSheet('#sheet');
       showView('cart');
       window.scrollTo({ top: 0, behavior: 'smooth' });
