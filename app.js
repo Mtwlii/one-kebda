@@ -448,8 +448,8 @@
     $('#orderNote').textContent = R.orderNote || '';
 
     var phones = R.phones || [];
-    var first = phones[0] || '';
-    $('#callBtn').href = 'tel:' + waNumber(first);
+    var call = R.callPhone || phones[0] || '';
+    $('#callBtn').href = 'tel:' + waNumber(call);
     $('#callBtn').textContent = 'اتصل بينا';
 
     var box = $('#infoPhones');
