@@ -414,6 +414,27 @@ img{max-width:100%}
 .totals .row.total b{color:var(--red)}
 .totals .row.muted{color:#666; font-size:12.5px}
 
+/* تنبيه إن الحساب مش شامل التوصيل */
+.pay-note{
+  margin-top:10px;
+  background:#FFF3B0;
+  border:2.5px dashed var(--ink);
+  border-radius:12px;
+  padding:10px 12px;
+  font-size:14.5px;
+  font-weight:900;
+  color:var(--ink);
+  text-align:center;
+}
+.order-sum .pay-note{
+  background:#fff;
+  border-color:var(--red);
+  color:var(--red);
+  margin-top:8px;
+  padding:8px 10px;
+  font-size:13.5px;
+}
+
 /* الفورم */
 .field{margin-bottom:14px}
 .field label{
