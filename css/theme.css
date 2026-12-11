@@ -1,0 +1,91 @@
+/* =========================================================================
+   الأساس — الألوان والخطوط والمسافات. لو عايز تغيّر هوية الموقع (ألوان،
+   انحناء الكروت، الظل) بتغيّرها من هنا وبس، وكل الصفحة بتتغير معاها.
+   ========================================================================= */
+
+:root{
+  /* الألوان */
+  --yellow:#FFDD00;
+  --red:#D70000;
+  --red-dark:#9B0000;
+  --ink:#111111;
+  --paper:#ffffff;
+  --wa-green:#25D366;
+
+  /* المقاسات */
+  --radius:18px;
+  --shadow:0 6px 0 rgba(0,0,0,.12);
+  --page-max:760px;
+  --page-max-wide:1000px;
+  --font:'Cairo',system-ui,'Segoe UI',Tahoma,Arial,sans-serif;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--yellow);
+  color:var(--ink);
+  font-family:var(--font);
+  font-weight:700;
+  font-size:16px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+body.locked{overflow:hidden}
+a{color:inherit}
+button{font-family:inherit}
+img{max-width:100%}
+
+/* ---------- حدود الشطرنج (زي المنيو المطبوع) ---------- */
+.checker{
+  height:15px;
+  background-image:repeating-conic-gradient(var(--red) 0% 25%, #6E0000 0% 50%);
+  background-size:22px 22px;
+}
+.checker.bottom{margin-top:22px}
+
+@media (min-width:980px){
+  body::before,
+  body::after{
+    content:'';
+    position:fixed; top:0; bottom:0; width:16px; z-index:20;
+    background-image:repeating-conic-gradient(var(--red) 0% 25%, #6E0000 0% 50%);
+    background-size:22px 22px;
+    pointer-events:none;
+  }
+  body::before{right:0}
+  body::after{left:0}
+}
+
+/* ---------- الأزرار ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:2.5px solid var(--ink);
+  border-radius:999px;
+  padding:11px 22px;
+  font-size:15.5px; font-weight:900;
+  text-decoration:none;
+  cursor:pointer;
+  box-shadow:0 3px 0 rgba(0,0,0,.25);
+  transition:transform .06s ease, box-shadow .06s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn-red{background:var(--red); color:#fff}
+.btn-ink{background:var(--ink); color:#fff}
+.btn-yellow{background:var(--yellow); color:var(--ink)}
+.btn-wa{background:var(--wa-green); color:#0B2E13; border-color:var(--ink)}
+.btn-ghost{background:#fff; color:var(--ink)}
+.btn-block{display:flex; width:100%; margin-top:14px}
+.btn[disabled]{opacity:.6; pointer-events:none}
+
+/* ---------- حركة خفيفة ---------- */
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pop{animation:pop .3s ease}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important; transition:none!important}
+}
