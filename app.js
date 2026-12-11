@@ -428,19 +428,29 @@
     var t = totals();
     var lines = [];
     lines.push('*طلب جديد – ' + R.name + '*');
-    lines.push('--------------------------');
-    cart.forEach(function (l, i) {
-      var ex = [];
-      if (l.opt) ex.push(l.opt);
-      if (l.bread) ex.push(l.bread);
-      lines.push((i + 1) + '. ' + l.name + (ex.length ? ' (' + ex.join(' · ') + ')' : '') +
-        ' × ' + l.qty + ' = ' + (l.price * l.qty) + ' ج.م');
+
+    /* كل صنف تحت اسم القسم بتاعه، بترتيب المنيو، والترقيم ماشي على الطلب كله */
+    var bySec = {};
+    cart.forEach(function (l) {
+      var m = /^s(\d+)i/.exec(l.id);
+      var si = m ? Number(m[1]) : 0;
+      (bySec[si] = bySec[si] || []).push(l);
     });
+    var n = 0;
+    Object.keys(bySec).map(Number).sort(function (a, b) { return a - b; }).forEach(function (si) {
+      var sec = CFG.menu[si];
+      lines.push('*' + (sec ? sec.title : 'أصناف') + '*');
+      bySec[si].forEach(function (l) {
+        n++;
+        var ex = [];
+        if (l.opt) ex.push(l.opt);
+        if (l.bread) ex.push(l.bread);
+        lines.push(n + '. ' + l.name + (ex.length ? ' (' + ex.join(' · ') + ')' : '') +
+          ' × ' + l.qty + ' = ' + (l.price * l.qty) + ' ج.م');
+      });
+    });
+
     lines.push('--------------------------');
-    if (t.fee > 0) {
-      lines.push('المجموع: ' + t.sub + ' ج.م');
-      lines.push('التوصيل: ' + t.fee + ' ج.م');
-    }
     lines.push('*الإجمالي: ' + t.total + ' ج.م*');
     if (noteActive()) lines.push('⚠️ ' + R.deliveryNote);
     lines.push('--------------------------');
