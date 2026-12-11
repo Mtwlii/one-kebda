@@ -159,7 +159,7 @@ window.ONE_KEBDA = {
     {
       title: "اضافات",
       items: [
-        { name: "زجاجة بيبسي", price: 10 },
+        { name: "ويسكي حلال", price: 10 },
         { name: "باكت بطاطس", options: [ { label: "صغير", price: 25 }, { label: "كبير", price: 45 } ] },
         { name: "باكت بطاطس موزريلا", price: 35 },
         { name: "باكت بطاطس كرسي", price: 45 },
