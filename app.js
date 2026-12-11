@@ -7,11 +7,9 @@
 
   var CFG = window.ONE_KEBDA;
   var R = CFG.restaurant;
-  var STORE = 'onekebda.cart.v1';
+  var STORE = 'onekebda.cart.v2';
 
   var cart = loadCart();
-  var BREAD_KEY = 'onekebda.bread.v1';
-  var bread = loadBread();
   var mode = R.delivery === false ? 'pickup' : 'delivery';
   var pendingItem = null;
   var lastWaUrl = '';
@@ -41,30 +39,6 @@
     try { localStorage.setItem(STORE, JSON.stringify(cart)); } catch (e) {}
   }
 
-  /* ---------------- العيش (فينو / بلدي) ---------------- */
-  function loadBread() {
-    try {
-      var b = JSON.parse(localStorage.getItem(BREAD_KEY) || '{}');
-      return { fino: Math.max(0, Number(b.fino) || 0), baladi: Math.max(0, Number(b.baladi) || 0) };
-    } catch (e) { return { fino: 0, baladi: 0 }; }
-  }
-  function saveBread() {
-    try { localStorage.setItem(BREAD_KEY, JSON.stringify(bread)); } catch (e) {}
-  }
-  function breadTotal() { return bread.fino + bread.baladi; }
-  function needBread() {
-    for (var i = 0; i < cart.length; i++) if (cart[i].id.indexOf('s0i') === 0) return true;
-    return false;
-  }
-  function renderBread() {
-    if (!$('#qtyFino')) return;
-    $('#qtyFino').textContent = bread.fino;
-    $('#qtyBaladi').textContent = bread.baladi;
-    $('#breadTotal').textContent = needBread()
-      ? 'إجمالي العيش: ' + breadTotal()
-      : (breadTotal() > 0 ? 'إجمالي العيش: ' + breadTotal() : 'اختياري — طلبك مفيهوش سندوتشات');
-  }
-
   /* ---------------- فهرسة المنيو ---------------- */
   var ITEMS = {};
   CFG.menu.forEach(function (sec, si) {
@@ -73,6 +47,11 @@
       ITEMS[it._id] = it;
     });
   });
+
+  /* الأصناف اللي بيتطلب فيها نوع العيش (قسم الساندوتشات) */
+  function isSandwich(item) {
+    return !!item && item._id.indexOf('s0i') === 0;
+  }
 
   /* ---------------- بناء المنيو ---------------- */
   function buildMenu() {
@@ -106,6 +85,7 @@
 
         var name = el('span', 'item-name', it.name);
         if (it.desc) name.appendChild(el('span', 'item-desc', it.desc));
+        else if (isSandwich(it)) name.appendChild(el('span', 'item-desc', 'فينو أو بلدي'));
         row.appendChild(name);
         row.appendChild(el('span', 'dots'));
 
@@ -134,8 +114,8 @@
       if (!row) return;
       var item = ITEMS[row.getAttribute('data-id')];
       if (!item) return;
-      if (item.options) openPicker(item);
-      else addToCart(item, null);
+      if (item.options || isSandwich(item)) openPicker(item);
+      else addToCart(item, null, null);
     });
 
     // تمييز القسم الحالي في الشريط
@@ -154,18 +134,24 @@
   }
 
   /* ---------------- السلة ---------------- */
-  function addToCart(item, opt) {
-    var price = opt ? opt.price : item.price;
-    var key = item._id + (opt ? '|' + opt.label : '');
+  function addToCart(item, optLabel, breadLabel) {
+    var price = item.price;
+    if (optLabel && item.options) {
+      for (var i = 0; i < item.options.length; i++) {
+        if (item.options[i].label === optLabel) price = item.options[i].price;
+      }
+    }
+    var key = item._id + '|' + (optLabel || '') + '|' + (breadLabel || '');
     var line = null;
-    for (var i = 0; i < cart.length; i++) if (cart[i].key === key) line = cart[i];
+    for (var k = 0; k < cart.length; k++) if (cart[k].key === key) line = cart[k];
 
     if (line) line.qty += 1;
     else cart.push({
       key: key,
       id: item._id,
       name: item.name,
-      opt: opt ? opt.label : null,
+      opt: optLabel || null,
+      bread: breadLabel || null,
       price: price,
       qty: 1
     });
@@ -235,7 +221,10 @@
         var line = el('div', 'cart-line');
         var main = el('div', 'cl-main');
         var nm = el('div', 'cl-name', l.name);
-        if (l.opt) nm.appendChild(el('small', null, ' - ' + l.opt));
+        var extras = [];
+        if (l.opt) extras.push(l.opt);
+        if (l.bread) extras.push(l.bread);
+        if (extras.length) nm.appendChild(el('small', null, ' - ' + extras.join(' · ')));
         main.appendChild(nm);
         var unit = el('div', 'cl-price');
         var bdi = el('bdi', null, l.qty + ' × ' + l.price + ' ج.م');
@@ -280,7 +269,6 @@
     if (noteActive()) tt.appendChild(el('div', 'pay-note', R.deliveryNote));
 
     renderOrderSum();
-    renderBread();
   }
 
   function row(label, value) {
@@ -317,24 +305,52 @@
   }
 
   /* ---------------- اختيار الحجم ---------------- */
+  var pickChoice = { opt: null, bread: null };
+
+  function pickGroup(label, items, key) {
+    var g = el('div', 'pick-group');
+    g.appendChild(el('p', 'pick-label', label));
+    var row = el('div', 'pick-btns');
+    items.forEach(function (it) {
+      var b = el('button', 'pick-btn');
+      b.type = 'button';
+      b.setAttribute('data-key', key);
+      b.setAttribute('data-val', it.label);
+      b.appendChild(el('span', null, it.label));
+      if (it.price != null) b.appendChild(el('em', null, it.price + ' ج.م'));
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(row.querySelectorAll('.pick-btn'), function (x) {
+          x.classList.toggle('on', x === b);
+        });
+        pickChoice[key] = it.label;
+        updatePickAdd();
+      });
+      row.appendChild(b);
+    });
+    g.appendChild(row);
+    return g;
+  }
+
+  function updatePickAdd() {
+    var needOpt = pendingItem && pendingItem.options && !pickChoice.opt;
+    var needBread = pendingItem && isSandwich(pendingItem) && !pickChoice.bread;
+    var btn = $('#pickAdd');
+    btn.disabled = !!(needOpt || needBread);
+    btn.textContent = needBread ? 'اختار العيش الأول' : (needOpt ? 'اختار الحجم الأول' : 'أضف للسلة');
+  }
+
   function openPicker(item) {
     pendingItem = item;
+    pickChoice = { opt: null, bread: null };
     $('#pickTitle').textContent = item.name;
     var box = $('#pickOptions');
     box.innerHTML = '';
-    item.options.forEach(function (o) {
-      var b = el('button', 'pick-opt');
-      b.type = 'button';
-      b.appendChild(el('span', null, o.label));
-      b.appendChild(el('span', null, o.price + ' ج.م'));
-      b.addEventListener('click', function () {
-        addToCart(item, o);
-        closePicker();
-      });
-      box.appendChild(b);
-    });
+    if (isSandwich(item)) box.appendChild(pickGroup('العيش', [{ label: 'فينو' }, { label: 'بلدي' }], 'bread'));
+    if (item.options) box.appendChild(pickGroup('الحجم', item.options, 'opt'));
+    updatePickAdd();
     openSheet('#pickSheet');
   }
+
   function closePicker() {
     closeSheet('#pickSheet');
     pendingItem = null;
@@ -397,11 +413,6 @@
       ok = false;
     } else setErr('phone', '');
 
-    if (needBread() && breadTotal() === 0) {
-      setErr('bread', 'اختار العيش: فينو أو بلدي (أو الاتنين)');
-      ok = false;
-    } else setErr('bread', '');
-
     var addr = $('#fAddress').value.trim();
     if (mode === 'delivery' && addr.length < 6) {
       setErr('address', 'اكتب العنوان بالتفصيل عشان الطلب يوصلك');
@@ -419,7 +430,10 @@
     lines.push('*طلب جديد – ' + R.name + '*');
     lines.push('--------------------------');
     cart.forEach(function (l, i) {
-      lines.push((i + 1) + '. ' + l.name + (l.opt ? ' (' + l.opt + ')' : '') +
+      var ex = [];
+      if (l.opt) ex.push(l.opt);
+      if (l.bread) ex.push(l.bread);
+      lines.push((i + 1) + '. ' + l.name + (ex.length ? ' (' + ex.join(' · ') + ')' : '') +
         ' × ' + l.qty + ' = ' + (l.price * l.qty) + ' ج.م');
     });
     lines.push('--------------------------');
@@ -430,12 +444,6 @@
     lines.push('*الإجمالي: ' + t.total + ' ج.م*');
     if (noteActive()) lines.push('⚠️ ' + R.deliveryNote);
     lines.push('--------------------------');
-    if (breadTotal() > 0) {
-      var bp = [];
-      if (bread.fino) bp.push('فينو ×' + bread.fino);
-      if (bread.baladi) bp.push('بلدي ×' + bread.baladi);
-      lines.push('*العيش:* ' + bp.join('، '));
-    }
     lines.push('*طريقة الاستلام:* ' + (mode === 'delivery' ? 'توصيل' : 'استلام من الفرع'));
     lines.push('*الاسم:* ' + name);
     lines.push('*الموبايل:* ' + phone);
@@ -562,17 +570,12 @@
       renderCart();
     });
 
-    $('#w-bread').addEventListener('click', function (e) {
-      var b = e.target.closest('button');
-      if (!b) return;
-      var wrap = b.closest('[data-bread]');
-      if (!wrap) return;
-      var k = wrap.getAttribute('data-bread');
-      if (b.classList.contains('bplus')) bread[k] = Math.min(50, bread[k] + 1);
-      else bread[k] = Math.max(0, bread[k] - 1);
-      saveBread();
-      renderBread();
-      setErr('bread', '');
+    $('#pickAdd').addEventListener('click', function () {
+      if (!pendingItem || this.disabled) return;
+      var it = pendingItem;
+      var opt = pickChoice.opt, br = pickChoice.bread;
+      closePicker();
+      addToCart(it, opt, br);
     });
 
     $('#orderForm').addEventListener('submit', submitOrder);
@@ -582,9 +585,6 @@
     });
     $('#newOrder').addEventListener('click', function () {
       clearCart();
-      bread = { fino: 0, baladi: 0 };
-      saveBread();
-      renderBread();
       closeSheet('#sheet');
       showView('cart');
       window.scrollTo({ top: 0, behavior: 'smooth' });
