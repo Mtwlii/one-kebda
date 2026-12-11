@@ -88,13 +88,13 @@ window.ONE_KEBDA = {
     {
       title: "الطلبات",
       items: [
-        { name: "كبدة اسكندراني", options: [ { label: "نص", price: 50 }, { label: "كامل", price: 100 } ] },
-        { name: "كبدة بالردة", options: [ { label: "نص", price: 50 }, { label: "كامل", price: 100 } ] },
-        { name: "كبدة جريل", options: [ { label: "نص", price: 50 }, { label: "كامل", price: 100 } ] },
-        { name: "كبدة و سجق", options: [ { label: "نص", price: 50 }, { label: "كامل", price: 100 } ] },
-        { name: "سجق اسكندراني", options: [ { label: "نص", price: 50 }, { label: "كامل", price: 100 } ] },
-        { name: "سجق جريل", options: [ { label: "نص", price: 50 }, { label: "كامل", price: 100 } ] },
-        { name: "كفتة", options: [ { label: "نص", price: 75 }, { label: "كامل", price: 140 } ] }
+        { name: "كبدة اسكندراني", options: [ { label: "وسط", price: 50 }, { label: "كبير", price: 100 } ] },
+        { name: "كبدة بالردة", options: [ { label: "وسط", price: 50 }, { label: "كبير", price: 100 } ] },
+        { name: "كبدة جريل", options: [ { label: "وسط", price: 50 }, { label: "كبير", price: 100 } ] },
+        { name: "كبدة و سجق", options: [ { label: "وسط", price: 50 }, { label: "كبير", price: 100 } ] },
+        { name: "سجق اسكندراني", options: [ { label: "وسط", price: 50 }, { label: "كبير", price: 100 } ] },
+        { name: "سجق جريل", options: [ { label: "وسط", price: 50 }, { label: "كبير", price: 100 } ] },
+        { name: "كفتة", options: [ { label: "وسط", price: 75 }, { label: "كبير", price: 140 } ] }
       ]
     },
 
