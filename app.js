@@ -173,6 +173,10 @@
     renderCart();
   }
 
+  function noteActive() {
+    return mode === 'delivery' && (Number(R.deliveryFee) || 0) === 0 && !!R.deliveryNote;
+  }
+
   function totals() {
     var sub = 0;
     cart.forEach(function (l) { sub += l.price * l.qty; });
@@ -240,7 +244,6 @@
     tt.innerHTML = '';
     tt.appendChild(row('المجموع', t.sub + ' ج.م'));
     if (t.fee > 0) tt.appendChild(row('التوصيل', t.fee + ' ج.م'));
-    else if (mode === 'delivery' && R.deliveryNote) tt.appendChild(row2(R.deliveryNote));
     var totalRow = row('الإجمالي', '');
     totalRow.classList.add('total');
     var b = el('b', null, t.total + ' ج.م');
@@ -248,6 +251,7 @@
     totalRow.appendChild(el('span', null, 'الإجمالي'));
     totalRow.appendChild(b);
     tt.appendChild(totalRow);
+    if (noteActive()) tt.appendChild(el('div', 'pay-note', R.deliveryNote));
 
     renderOrderSum();
   }
@@ -282,6 +286,7 @@
     rt.appendChild(el('span', null, 'الإجمالي'));
     rt.appendChild(el('b', null, t.total + ' ج.م'));
     box.appendChild(rt);
+    if (noteActive()) box.appendChild(el('div', 'pay-note', R.deliveryNote));
   }
 
   /* ---------------- اختيار الحجم ---------------- */
@@ -391,6 +396,7 @@
       lines.push('التوصيل: ' + t.fee + ' ج.م');
     }
     lines.push('*الإجمالي: ' + t.total + ' ج.م*');
+    if (noteActive()) lines.push('⚠️ ' + R.deliveryNote);
     lines.push('--------------------------');
     lines.push('*طريقة الاستلام:* ' + (mode === 'delivery' ? 'توصيل' : 'استلام من الفرع'));
     lines.push('*الاسم:* ' + name);
