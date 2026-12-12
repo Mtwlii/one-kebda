@@ -46,6 +46,19 @@
   display:flex; gap:10px; justify-content:center;
   margin-top:14px;
 }
+/* السطر اللي بيوضح إن الطلب بيتم من الموقع نفسه */
+.order-hint{
+  margin:12px auto 0;
+  max-width:460px;
+  font-size:14px;
+  font-weight:800;
+  line-height:1.45;
+  color:#2b2000;
+  background:#FFF3B0;
+  border:2px dashed rgba(17,17,17,.45);
+  border-radius:12px;
+  padding:9px 12px;
+}
 
 /* ---------- شريط الأقسام (ثابت فوق) ---------- */
 .cats{
