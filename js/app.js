@@ -18,10 +18,13 @@
     ui.menu.render();
     ui.menu.init();
     ui.checkout.init();
+    ui.memory.init();
     ui.cart.render();
 
     bindPage();
     bindSheet();
+
+    if (K.analytics) K.analytics.track(K.analytics.steps.siteOpened);
   }
 
   /* ---------- زراير الصفحة ---------- */
@@ -35,6 +38,7 @@
   /* ---------- شيت السلة ---------- */
   function bindSheet() {
     ui.$('#cartBarBtn').addEventListener('click', function () {
+      if (K.analytics) K.analytics.track(K.analytics.steps.cartOpened);
       ui.checkout.showView('cart');
       ui.sheet.open('#sheet');
     });
