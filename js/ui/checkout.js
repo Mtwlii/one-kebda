@@ -20,6 +20,7 @@
       ui.$(VIEWS[k]).hidden = (k !== name);
     });
     ui.$('#sheet').scrollTop = 0;
+    if (name === 'checkout' && K.analytics) K.analytics.track(K.analytics.steps.checkoutOpened);
   }
 
   /* ---------- النصوص الثابتة في الشاشة ---------- */
@@ -113,6 +114,10 @@
     btn.disabled = true;
     setTimeout(function () { btn.disabled = false; }, 1500);
 
+    /* بنفتكر بيانات العميل وآخر طلب على جهازه */
+    if (K.ui.memory) K.ui.memory.remember(v);
+
+    if (K.analytics) K.analytics.track(K.analytics.steps.orderSent);
     state.lastWaUrl = K.whatsapp.link(K.whatsapp.build(v));
     window.open(state.lastWaUrl, '_blank');
     showView('done');
