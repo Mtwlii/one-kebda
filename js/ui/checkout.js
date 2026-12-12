@@ -136,6 +136,8 @@
 
     ui.$('#newOrder').addEventListener('click', function () {
       cart.clear();
+      /* الملاحظات بتخص الطلب اللي راح، مش اللي جاي — بنفضيها وبس */
+      ui.$('#fNotes').value = '';
       ui.sheet.close('#sheet');
       showView('cart');
       window.scrollTo({ top: 0, behavior: 'smooth' });
