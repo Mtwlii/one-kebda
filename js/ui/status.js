@@ -40,6 +40,7 @@
     call.href = 'tel:' + K.whatsapp.digits(C.callPhone || C.phones[0] || '');
     call.textContent = T.call;
     ui.$('#orderBtn').textContent = T.orderNow;
+    ui.$('#orderHint').textContent = T.orderHint;
 
     ui.$('#infoTitle').textContent = T.infoTitle;
     ui.$('#mapsBtn').textContent = T.maps;
