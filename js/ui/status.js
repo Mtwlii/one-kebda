@@ -28,6 +28,10 @@
     ui.$('#hoursPill').textContent = C.hours.text;
     ui.$('#footName').textContent = C.name + ' — ' + C.nameEn;
     ui.$('#footNote').textContent = T.footerNote;
+    ui.$('#creditLabel').textContent = T.credit.label;
+    var credit = ui.$('#creditLink');
+    credit.textContent = T.credit.name;
+    credit.href = T.credit.url;
 
     /* الحالة */
     var open = isOpen();
