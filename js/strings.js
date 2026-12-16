@@ -31,7 +31,12 @@
     credit: {
       label: 'تصميم وتطوير: ',
       name: 'متولي محمد',
-      url: 'https://github.com/Mtwlii'
+      url: 'https://metwaly-freelance.vercel.app'
+    },
+
+    /* سطر الحقوق تحت سطر التطوير — السنة بتتحسب لوحدها */
+    copyright: function () {
+      return '© ' + new Date().getFullYear() + ' Eng Metwaly Mohamed';
     },
 
     /* ---------- سطر الصنف ---------- */
