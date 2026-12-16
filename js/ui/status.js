@@ -32,6 +32,7 @@
     var credit = ui.$('#creditLink');
     credit.textContent = T.credit.name;
     credit.href = T.credit.url;
+    ui.$('#footCopy').textContent = T.copyright();
 
     /* الحالة */
     var open = isOpen();
