@@ -174,3 +174,10 @@
   opacity:.8;
 }
 .credit a{color:inherit; text-decoration:underline; text-underline-offset:3px}
+.foot-copy{
+  margin:8px 0 0;
+  font-size:11px;
+  font-weight:700;
+  color:#6b5b00;
+  opacity:.8;
+}
