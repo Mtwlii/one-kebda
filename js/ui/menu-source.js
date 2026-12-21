@@ -1,0 +1,328 @@
+/* =========================================================================
+   المنيو على الصفحة — الكروت، البحث، فلتر الأقسام، سطر الصنف،
+   وشيت الاختيار (الحجم / العيش).
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var C = K.config;
+  var T = K.text;
+  var ui = K.ui;
+  var cart = K.cart;
+  var norm = K.arabic.norm;
+
+  var pickItem = null;
+  var pick = { opt: null, bread: null };
+
+  var filters = {};   /* قسم مفعّل: filters['pasta-red'] = true */
+  var query = '';     /* نص البحث زي ما العميل كتبه */
+  var total = 0;      /* عدد الأصناف كلها */
+  var bound = false;
+
+  /* ---------- بناء المنيو ---------- */
+  function render() {
+    var nav = ui.$('#cats');
+    var main = ui.$('#menu');
+    nav.innerHTML = '';
+    main.innerHTML = '';
+    total = 0;
+
+    nav.appendChild(allChip());
+    K.menu.forEach(function (sec) { nav.appendChild(chip(sec)); });
+
+    K.menu.forEach(function (sec) {
+      var card = ui.el('section', 'card');
+      card.id = 'sec-' + sec.id;
+
+      var head = ui.el('div', 'sec-head');
+      var ribbon = ui.el('h2', 'ribbon');
+      ribbon.appendChild(ui.el('span', null, sec.title));
+      head.appendChild(ribbon);
+      card.appendChild(head);
+
+      var note = sec.note || '';
+      if (sec.bread) note = (note ? note + ' · ' : '') + T.bread.sectionNote(defaultBread({ _bread: sec.bread }));
+      if (note) card.appendChild(ui.el('p', 'sec-note', note));
+
+      var list = ui.el('ul', 'items');
+      sec.items.forEach(function (it) {
+        list.appendChild(itemRow(it));
+        total += 1;
+      });
+      card.appendChild(list);
+      main.appendChild(card);
+    });
+
+    main.appendChild(emptyBox());
+
+    /* سطر «اطلب أونلاين» بيقعد في آخر أول قسم (مش في الهيدر) */
+    var hint = ui.$('#orderHint');
+    var firstCard = main.querySelector('.card');
+    if (hint && firstCard) firstCard.appendChild(hint);
+
+    if (!bound) { bindSearch(); bound = true; }
+    apply();
+  }
+
+  /* ---------- سطر الصنف ---------- */
+  function itemRow(it) {
+    var li = ui.el('li');
+    var row = ui.el('button', 'item');
+    row.type = 'button';
+    row.setAttribute('data-id', it._id);
+
+    var body = ui.el('div', 'item-body');
+    var line = ui.el('div', 'item-line');
+    line.appendChild(ui.el('span', 'item-name', it._label));
+
+    if (!it.options) {
+      line.appendChild(ui.el('span', 'dots'));
+      var price = ui.el('span', 'price', String(it.price));
+      price.setAttribute('dir', 'ltr');
+      line.appendChild(price);
+    }
+    body.appendChild(line);
+
+    if (it.desc) body.appendChild(ui.el('span', 'item-desc', it.desc));
+
+    if (it.options) body.appendChild(priceRow(it));
+
+    row.appendChild(body);
+    var add = ui.el('span', 'add', '+');
+    add.setAttribute('aria-hidden', 'true');
+    row.appendChild(add);
+    row.setAttribute('aria-label', T.addAria(it._label));
+
+    row.addEventListener('click', function () {
+      if (it.options) openPicker(it);
+      else quickAdd(it);
+    });
+
+    li.appendChild(row);
+    return li;
+  }
+
+  /* السعرين بلافتة واضحة: «وسط 100 جرام 50 · كبير 200 جرام 100» */
+  function priceRow(it) {
+    var box = ui.el('span', 'item-prices');
+    it.options.forEach(function (o, i) {
+      if (i) box.appendChild(ui.el('span', 'pp-sep', '·'));
+      var pp = ui.el('span', 'pp');
+      pp.appendChild(ui.el('span', 'pp-label', o.label));
+      var val = ui.el('b', 'pp-val', String(o.price));
+      val.setAttribute('dir', 'ltr');
+      pp.appendChild(val);
+      box.appendChild(pp);
+    });
+    return box;
+  }
+
+  function defaultBread(it) {
+    var list = it._bread || [];
+    return (C.breadDefault && list.indexOf(C.breadDefault) !== -1) ? C.breadDefault : (list[0] || '');
+  }
+
+  function quickAdd(it) {
+    var sel = {};
+    if (it._bread) sel.bread = defaultBread(it);
+    cart.add(it, sel);
+    ui.toast(T.toast.added);
+    vibrate();
+  }
+
+  function vibrate() {
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  }
+
+  /* ---------- البحث ---------- */
+  function bindSearch() {
+    var input = ui.$('#searchInput');
+    var clearBtn = ui.$('#searchClear');
+    if (!input || !clearBtn) return;
+
+    input.placeholder = T.search.placeholder;
+    input.value = query;
+    clearBtn.hidden = !query;
+
+    input.addEventListener('input', function () {
+      query = input.value || '';
+      clearBtn.hidden = !query;
+      apply();
+    });
+
+    clearBtn.addEventListener('click', function () {
+      query = '';
+      input.value = '';
+      clearBtn.hidden = true;
+      input.focus();
+      apply();
+    });
+  }
+
+  /* ---------- الفلترة (بحث + أقسام) ---------- */
+  function apply() {
+    var q = norm(query);
+    var activeCount = Object.keys(filters).length;
+    var shown = 0;
+
+    K.menu.forEach(function (sec) {
+      var card = ui.$('#sec-' + sec.id);
+      if (!card) return;
+      var secOK = !activeCount || !!filters[sec.id];
+      var visible = 0;
+
+      ui.$$('.item', card).forEach(function (row) {
+        var it = cart.items[row.getAttribute('data-id')];
+        var ok = secOK && (!q || (it && it._search.indexOf(q) !== -1));
+        row.parentNode.classList.toggle('hide', !ok);
+        if (ok) visible += 1;
+      });
+
+      card.classList.toggle('hide', visible === 0);
+      shown += visible;
+    });
+
+    var empty = ui.$('#menuEmpty');
+    if (empty) empty.hidden = shown > 0;
+
+    var info = ui.$('#filterInfo');
+    if (info) {
+      var filtering = !!q || activeCount > 0;
+      info.hidden = !filtering;
+      if (filtering) info.textContent = T.search.count(shown, total);
+    }
+
+    ui.$$('#cats .chip').forEach(function (c) {
+      var id = c.getAttribute('data-sec');
+      if (!id) c.classList.toggle('on', activeCount === 0);
+      else c.classList.toggle('on', !!filters[id]);
+    });
+  }
+
+  function emptyBox() {
+    var box = ui.el('div', 'menu-empty');
+    box.id = 'menuEmpty';
+    box.hidden = true;
+    box.appendChild(ui.el('span', 'big', '🔍'));
+    box.appendChild(ui.el('strong', null, T.search.emptyTitle));
+    box.appendChild(ui.el('p', null, T.search.emptyBody));
+    return box;
+  }
+
+  /* ---------- شيبس الأقسام (فلتر: تضغط تفتح/تقفل) ---------- */
+  function allChip() {
+    var b = ui.el('button', 'chip chip-all', T.search.all);
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      Object.keys(filters).forEach(function (k) { delete filters[k]; });
+      apply();
+    });
+    return b;
+  }
+
+  function chip(sec) {
+    var b = ui.el('button', 'chip', sec.title);
+    b.type = 'button';
+    b.setAttribute('data-sec', sec.id);
+    b.addEventListener('click', function () {
+      if (filters[sec.id]) delete filters[sec.id];
+      else filters[sec.id] = true;
+      apply();
+    });
+    return b;
+  }
+
+  /* ---------- شيت الاختيار ---------- */
+  function openPicker(it) {
+    pickItem = it;
+    pick = {
+      opt: null,
+      bread: it._bread ? defaultBread(it) : null
+    };
+
+    ui.$('#pickTitle').textContent = it._label;
+    var box = ui.$('#pickOptions');
+    box.innerHTML = '';
+    if (it._bread) {
+      box.appendChild(group(T.picker.bread, it._bread.map(function (b) { return { label: b }; }), 'bread', pick.bread));
+    }
+    if (it.options) box.appendChild(group(T.picker.size, it.options, 'opt', null));
+    updateAddButton();
+
+    ui.$('#pickAdd').textContent = T.picker.add;
+    ui.sheet.open('#pickSheet');
+  }
+
+  function group(label, opts, key, selected) {
+    var g = ui.el('div', 'pick-group');
+    g.appendChild(ui.el('p', 'pick-label', label));
+    var row = ui.el('div', 'pick-btns');
+
+    opts.forEach(function (o) {
+      var b = ui.btn('', 'pick-btn' + (selected === o.label ? ' on' : ''));
+      b.setAttribute('data-key', key);
+      b.setAttribute('data-val', o.label);
+      b.appendChild(ui.el('span', null, o.label));
+      if (o.price != null) b.appendChild(ui.el('em', null, o.price + ' ' + C.currency));
+      b.addEventListener('click', function () {
+        ui.$$('.pick-btn', row).forEach(function (x) { x.classList.toggle('on', x === b); });
+        pick[key] = o.label;
+        updateAddButton();
+      });
+      row.appendChild(b);
+    });
+
+    g.appendChild(row);
+    return g;
+  }
+
+  function updateAddButton() {
+    var btn = ui.$('#pickAdd');
+    var needSize = pickItem && pickItem.options && !pick.opt;
+    var needBread = pickItem && pickItem._bread && !pick.bread;
+    btn.disabled = !!(needSize || needBread);
+    btn.textContent = needBread ? T.picker.needBread : (needSize ? T.picker.needSize : T.picker.add);
+  }
+
+  function closePicker() {
+    ui.sheet.close('#pickSheet');
+    pickItem = null;
+  }
+
+  function confirmPick() {
+    if (!pickItem) return;
+    var it = pickItem;
+    var sel = { opt: pick.opt, bread: pick.bread };
+    closePicker();
+    cart.add(it, sel);
+    ui.toast(T.toast.added);
+    vibrate();
+  }
+
+  /* ---------- زرار «الأعلى» ---------- */
+  function initTop() {
+    var btn = ui.$('#toTop');
+    if (!btn) return;
+    btn.setAttribute('aria-label', T.search.top);
+    window.addEventListener('scroll', function () {
+      btn.classList.toggle('show', window.scrollY > 520);
+    }, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function init() {
+    ui.$('#pickAdd').addEventListener('click', function () {
+      if (!this.disabled) confirmPick();
+    });
+    ui.$('#pickSheet').addEventListener('click', function (e) {
+      if (e.target.id === 'pickSheet') closePicker();
+    });
+    initTop();
+  }
+
+  K.ui.menu = { render: render, init: init, closePicker: closePicker };
+
+})(window.KEBDA = window.KEBDA || {});
