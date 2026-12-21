@@ -1,5 +1,6 @@
 /* =========================================================================
-   السلة — البيانات بس: الإضافة، الكمية، الحذف، الإجمالي، والحفظ في المتصفح.
+   السلة — البيانات بس: الإضافة، الكمية، الحذف، الإجمالي، العيش،
+   والحفظ في المتصفح.
    مفيش أي كلام بيتكتب هنا؛ النصوص في strings.js، والرسالة في whatsapp.js.
    ========================================================================= */
 
@@ -9,18 +10,44 @@
   var C = K.config;
   var KEY = C.storageKey;
   var cur = C.currency;
+  var norm = K.arabic.norm;
 
   var lines = load();
   var listeners = [];
 
-  /* ---------- فهرسة المنيو: كل صنف بياخد رقم ثابت ---------- */
+  /* ---------- فهرسة المنيو ----------
+     كل صنف بياخد رقم ثابت (_id)، وقسمه (_section / _secTitle / _secShort)،
+     والاسم اللي بيتعرض (_label: بيتأهّل باسم القسم لو الاسم متكرر)،
+     ونص جاهز للبحث (_search: الاسم والوصف والقسم وأسماء الأحجام). */
   var items = {};
+  var repeats = {};
+
+  K.menu.forEach(function (sec) {
+    sec.items.forEach(function (it) {
+      var base = norm(it.name);
+      repeats[base] = (repeats[base] || 0) + 1;
+    });
+  });
+
   K.menu.forEach(function (sec, si) {
     sec.items.forEach(function (it, ii) {
       it._id = sec.id + ':' + ii;
       it._section = si;
       it._bread = it.bread || sec.bread || null;
       it._secTitle = sec.title;
+      it._secShort = sec.short || sec.title;
+      it._label = (repeats[norm(it.name)] > 1 && sec.short)
+        ? it.name + ' – ' + sec.short
+        : it.name;
+      it._search = norm([
+        it.name,
+        it._label,
+        it.desc || '',
+        sec.title,
+        sec.short || '',
+        sec.note || '',
+        (it.options || []).map(function (o) { return o.label; }).join(' ')
+      ].join(' '));
       items[it._id] = it;
     });
   });
@@ -54,6 +81,12 @@
     return itemId + '|' + (opt || '') + '|' + (bread || '');
   }
 
+  function findLine(key) {
+    var out = null;
+    lines.forEach(function (l) { if (l.key === key) out = l; });
+    return out;
+  }
+
   /* ---------- عمليات السلة ---------- */
   function add(it, sel) {
     sel = sel || {};
@@ -62,8 +95,7 @@
       it.options.forEach(function (o) { if (o.label === sel.opt) price = o.price; });
     }
     var key = keyOf(it._id, sel.opt, sel.bread);
-    var found = null;
-    lines.forEach(function (l) { if (l.key === key) found = l; });
+    var found = findLine(key);
 
     if (found) {
       found.qty += 1;
@@ -102,6 +134,54 @@
     emit();
   }
 
+  /* ---------- العيش ---------- */
+  function breadOptions(id) {
+    var it = items[id];
+    return (it && it._bread) ? it._bread.slice() : [];
+  }
+
+  /* بيغيّر عيش سطر واحد. لو فيه سطر تاني بنفس الصنف والاختيارات بنفس العيش
+     الجديد، السطرين بيتجمعوا في سطر واحد. */
+  function applyBread(key, bread) {
+    var line = findLine(key);
+    if (!line || !line.bread || line.bread === bread) return null;
+    var newKey = keyOf(line.id, line.opt, bread);
+    var twin = findLine(newKey);
+    line.bread = bread;
+    line.key = newKey;
+    if (twin) {
+      twin.qty += line.qty;
+      lines = lines.filter(function (l) { return l !== line; });
+    }
+    return line;
+  }
+
+  function setBread(key, bread) {
+    var line = applyBread(key, bread);
+    if (line) emit();
+    return line;
+  }
+
+  /* فينو ⇄ بلدي على سطر واحد */
+  function toggleBread(key) {
+    var line = findLine(key);
+    if (!line) return null;
+    var opts = breadOptions(line.id);
+    if (opts.length < 2) return null;
+    var i = opts.indexOf(line.bread);
+    return setBread(key, opts[(i + 1) % opts.length]);
+  }
+
+  /* جاهزة لاختيار جماعي بعدين: بتغيّر العيش في كل سطر ليه عيش، بترجّع عدد
+     السطور اللي اتغيرت. مش مربوطة بزرار دلوقتي. */
+  function setBreadAll(bread) {
+    var keys = lines.filter(function (l) { return l.bread; }).map(function (l) { return l.key; });
+    var changed = 0;
+    keys.forEach(function (k) { if (applyBread(k, bread)) changed += 1; });
+    if (changed) emit();
+    return changed;
+  }
+
   /* ---------- الأرقام ---------- */
   function count() {
     return lines.reduce(function (n, l) { return n + l.qty; }, 0);
@@ -135,6 +215,12 @@
     if (line.opt) out.push(line.opt);
     if (line.bread) out.push(line.bread);
     return out;
+  }
+
+  /* اسم القسم المختصر لسطر في السلة (ساندوتش / طبق / مكرونة ريد …) */
+  function secLabel(line) {
+    var it = items[line.id];
+    return it ? it._secShort : '';
   }
 
   /* اللي بيظهر في السلة: كبدة بالردة - وسط 100 جرام · فينو */
@@ -175,6 +261,11 @@
     payNote: payNote,
     label: label,
     waLabel: waLabel,
+    secLabel: secLabel,
+    breadOptions: breadOptions,
+    setBread: setBread,
+    toggleBread: toggleBread,
+    setBreadAll: setBreadAll,
     grouped: grouped,
     onChange: onChange,
     currency: function () { return cur; }

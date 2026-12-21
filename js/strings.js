@@ -41,7 +41,26 @@
 
     /* ---------- سطر الصنف ---------- */
     addAria: function (name) { return 'أضف ' + name; },
-    breadHint: 'فينو أو بلدي',
+
+    /* ---------- البحث والفلترة ---------- */
+    search: {
+      placeholder: 'دوّر على صنف…',
+      clear: 'مسح البحث',
+      all: 'الكل',
+      emptyTitle: 'مفيش صنف بالاسم ده',
+      emptyBody: 'جرّب كلمة تانية، أو امسح البحث ودوس «الكل».',
+      count: function (shown, total) { return 'بتبص على ' + shown + ' من ' + total + ' صنف'; },
+      top: 'الأعلى'
+    },
+
+    /* ---------- العيش ---------- */
+    bread: {
+      defaultNote: function (b) { return 'العيش: ' + b + ' · بيتغيّر من السلة'; },
+      sectionNote: function (b) { return 'الافتراضي ' + b + ' — بيتغيّر من السلة'; },
+      toggle: function (b) { return 'العيش: ' + b; },
+      changed: function (b) { return 'العيش بقى ' + b + ' ✓'; },
+      aria: function (b) { return 'غيّر العيش — دلوقتي ' + b; }
+    },
 
     /* ---------- شريط السلة ---------- */
     cartBar: {

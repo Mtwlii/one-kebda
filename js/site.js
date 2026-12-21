@@ -1,0 +1,1988 @@
+/* js/site.js — اتولدت بـ node tools/bundle.mjs (2026-12-21 22:38 UTC).
+   عدّل في css/ و js/ وبعدين شغّل الأمر تاني. متعدّلش الملف ده بإيدك. */
+
+/* ===== js/arabic.js ===== */
+/* =========================================================================
+   تطبيع النص العربي — بيتستخدم في البحث عشان العميل يلاقي الصنف مهما كتبه:
+   «كبده» = «كبدة» · «اسكندرانى» = «اسكندراني» · «احمد» = «أحمد» ·
+   ومن غير تشكيل ولا تطويل.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  /* التشكيل (فتحة/ضمة/كسرة/سكون/شدّة/تنوين) + التطويل + علامات الوقف الصغيرة */
+  var MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(MARKS, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  K.arabic = { norm: norm };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/config.js ===== */
+/* =========================================================================
+   بيانات المطعم — المكان الوحيد اللي بتتعدل فيه الأرقام والعنوان والمواعيد.
+   عدّل هنا وبس، ومحتاجش تلمس أي ملف تاني.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  K.config = {
+
+    /* الاسم زي ما يظهر في الهيدر والفوتر */
+    name: 'واحد كبدة',
+    nameEn: 'ONE KEBDA',
+
+    /* العنوان */
+    address: 'ميت غمر – شارع بورسعيد – بجوار الغول',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=ONE+KEBDA+Mit+Ghamr',
+
+    /* الأرقام اللي بتظهر في قسم «المكان و المواعيد» */
+    phones: ['01060645511', '01124247717'],
+
+    /* رقم زرار «اتصل بينا» في أول الصفحة */
+    callPhone: '01124247717',
+
+    /* رقم واتساب اللي الطلبات بتروح عليه.
+       بالصيغة الدولية، بدون + وبدون 0 في الأول: 01118003006 ← 201118003006 */
+    whatsapp: '201118003006',
+
+    /* المواعيد: النص اللي بيتعرض + ساعة الفتح والقفل (24 ساعة).
+       لو القفل بعد منتصف الليل خلي close أصغر من open (مثال: 14 و 2). */
+    hours: {
+      text: 'يومياً من 2 الظهر لحد 2 بعد منتصف الليل',
+      open: 14,
+      close: 2
+    },
+
+    /* التوصيل: enabled=false يخفي اختيار التوصيل ويسيب الاستلام بس.
+       fee = رسوم التوصيل بالجنيه (0 يعني مفيش رسوم بتتضاف على الإجمالي).
+       note = السطر اللي بيظهر تحت الإجمالي (سيبه فاضي لو مش عايزه). */
+    delivery: {
+      enabled: true,
+      fee: 0,
+      note: 'غير شامل التوصيل'
+    },
+
+    /* السطر الصغير تحت زرار الإرسال */
+    orderNote: 'هيتفتح واتساب برسالة فيها طلبك كامل — ابعت الرسالة وخلاص.',
+
+    /* العملة اللي بتظهر جنب كل رقم */
+    currency: 'ج.م',
+
+    /* العيش الافتراضي: الصنف اللي ليه عيش بيتضاف بتاب واحدة على العيش ده،
+       والعميل بيغيّره من سطر السلة (فينو ⇄ بلدي) لكل ساندوتش لوحده. */
+    breadDefault: 'فينو',
+
+    /* مفتاح تخزين السلة في متصفح العميل. غيّره لو غيرت شكل بيانات السلة. */
+    storageKey: 'onekebda.cart.v3'
+  };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/strings.js ===== */
+/* =========================================================================
+   كل الكلام اللي العميل بيقراه على الموقع. عدّل النص من هنا وبس.
+
+   كل عنصر من المنيو في menu.js. كل رقم/عنوان/موعد في config.js.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var C = K.config;
+
+  K.text = {
+
+    /* ---------- الهيدر ---------- */
+    orderNow: 'اطلب دلوقتي',
+    call: 'اتصل بينا',
+    openNow: 'مفتوح دلوقتي',
+    closedNow: 'مقفول دلوقتي',
+
+    /* ---------- السطر تحت الأزرار ---------- */
+    orderHint: 'اطلب أونلاين من هنا: اختار من المنيو، اكتب بياناتك، وخلّص طلبك من غير مكالمة.',
+
+    /* ---------- قسم المكان ---------- */
+    infoTitle: 'المكان و المواعيد',
+    maps: 'افتح الموقع على الخريطة',
+
+    /* ---------- الفوتر ---------- */
+    footerNote: 'الأسعار بالجنيه المصري · الطلب بيتم عن طريق واتساب — مفيش تسجيل ولا دفع أونلاين.',
+
+    /* سطر التطوير في آخر الصفحة */
+    credit: {
+      label: 'تصميم وتطوير: ',
+      name: 'متولي محمد',
+      url: 'https://metwaly-freelance.vercel.app'
+    },
+
+    /* سطر الحقوق تحت سطر التطوير — السنة بتتحسب لوحدها */
+    copyright: function () {
+      return '© ' + new Date().getFullYear() + ' Eng Metwaly Mohamed';
+    },
+
+    /* ---------- سطر الصنف ---------- */
+    addAria: function (name) { return 'أضف ' + name; },
+
+    /* ---------- البحث والفلترة ---------- */
+    search: {
+      placeholder: 'دوّر على صنف…',
+      clear: 'مسح البحث',
+      all: 'الكل',
+      emptyTitle: 'مفيش صنف بالاسم ده',
+      emptyBody: 'جرّب كلمة تانية، أو امسح البحث ودوس «الكل».',
+      count: function (shown, total) { return 'بتبص على ' + shown + ' من ' + total + ' صنف'; },
+      top: 'الأعلى'
+    },
+
+    /* ---------- العيش ---------- */
+    bread: {
+      defaultNote: function (b) { return 'العيش: ' + b + ' · بيتغيّر من السلة'; },
+      sectionNote: function (b) { return 'الافتراضي ' + b + ' — بيتغيّر من السلة'; },
+      toggle: function (b) { return 'العيش: ' + b; },
+      changed: function (b) { return 'العيش بقى ' + b + ' ✓'; },
+      aria: function (b) { return 'غيّر العيش — دلوقتي ' + b; }
+    },
+
+    /* ---------- شريط السلة ---------- */
+    cartBar: {
+      show: 'عرض السلة',
+      empty: 'السلة فاضية',
+      one: 'صنف واحد',
+      many: function (n) { return n + ' أصناف'; }
+    },
+
+    /* ---------- شيت السلة ---------- */
+    cart: {
+      title: 'السلة',
+      close: 'إغلاق',
+      clear: 'فضّي السلة',
+      confirmClear: 'تفضي السلة كلها؟',
+      empty: 'السلة فاضية — اختار من المنيو وابدأ',
+      subtotal: 'المجموع',
+      fee: 'التوصيل',
+      total: 'الإجمالي',
+      toCheckout: 'متابعة الطلب',
+      remove: 'حذف',
+      decrease: 'تقليل',
+      increase: 'زيادة'
+    },
+
+    /* ---------- شيت الاختيار ---------- */
+    picker: {
+      size: 'الحجم',
+      bread: 'العيش',
+      add: 'أضف للسلة',
+      needBread: 'اختار العيش الأول',
+      needSize: 'اختار الحجم الأول'
+    },
+
+    /* ---------- فورم الطلب ---------- */
+    form: {
+      title: 'بيانات الطلب',
+      back: 'رجوع',
+      name: 'الاسم',
+      namePh: 'اسمك',
+      phone: 'رقم الموبايل',
+      phonePh: '01xxxxxxxxx',
+      mode: 'طريقة الاستلام',
+      delivery: 'توصيل',
+      pickup: 'استلام من الفرع',
+      address: 'العنوان',
+      addressOptional: 'العنوان (اختياري – لو حابب تدلنا)',
+      addressPh: 'الشارع، رقم العمارة، الدور، علامة مميزة',
+      notes: 'ملاحظات',
+      notesOptional: '(اختياري)',
+      notesPh: 'مثلاً: من غير شطة، الساندوتشات سخنة...',
+      send: 'إرسال الطلب على واتساب',
+      itemsOne: '1 صنف',
+      itemsMany: function (n) { return n + ' صنف'; }
+    },
+
+    /* ---------- رسايل الخطأ ---------- */
+    errors: {
+      name: 'اكتب اسمك عشان نعرف ننادي عليك',
+      phone: 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015',
+      address: 'اكتب العنوان بالتفصيل عشان الطلب يوصلك',
+      emptyCart: 'السلة فاضية'
+    },
+
+    toast: { added: 'تمت الإضافة ✓' },
+
+    /* ---------- ذاكرة العميل (اطلب نفس الطلب / مسح بياناتي) ---------- */
+    memory: {
+      repeat: 'اطلب نفس الطلب',
+      repeatSub: function (n, total, cur) { return n + ' أصناف · ' + total + ' ' + cur; },
+      clear: 'مسح بياناتي',
+      cleared: 'تم مسح بياناتك من الجهاز'
+    },
+
+    /* ---------- شاشة التمام ---------- */
+    done: {
+      title: 'طلبك جاهز في واتساب',
+      body: 'افتح واتساب وابعت الرسالة اللي فيها طلبك كله. لو مفتحش معاك، دوس الزرار التاني.',
+      reopen: 'افتح واتساب تاني',
+      again: 'طلب جديد (فضّي السلة)'
+    },
+
+    /* ---------- رسالة واتساب ----------
+       {n} رقم السطر، {total} الإجمالي، {cur} العملة */
+    wa: {
+      divider: '--------------------------',
+      header: function (name) { return '*طلب جديد – ' + name + '*'; },
+      line: function (n, label, qty, sum, cur) {
+        return n + '. ' + label + ' × ' + qty + ' = ' + sum + ' ' + cur;
+      },
+      total: function (total, cur) { return '*الإجمالي: ' + total + ' ' + cur + '*'; },
+      warn: '⚠️ ',
+      modeLabel: '*طريقة الاستلام:* ',
+      modeDelivery: 'توصيل',
+      modePickup: 'استلام من الفرع',
+      name: '*الاسم:* ',
+      phone: '*الموبايل:* ',
+      address: '*العنوان:* ',
+      notes: '*ملاحظات:* ',
+      stamp: function (d) {
+        var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+        return '🕒 ' + p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ' – ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+      }
+    }
+  };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/menu.js ===== */
+/* =========================================================================
+   المنيو — كل قسم هنا بيتحول لكارت في الصفحة ولزرار في شريط الأقسام.
+
+   شكل القسم:
+     { id: 'short-name', title: 'اسم القسم', short: 'الاسم المختصر',
+       note: 'سطر صغير تحت العنوان (اختياري)',
+       bread: ['فينو','بلدي'],            // اختياري: لو القسم كله بيتسأل على نوع العيش
+       items: [ ... ] }
+
+   short: بيتحط بعد اسم الصنف لما الاسم يتكرر في أكتر من قسم، عشان العميل
+   ميتلخبطش: «كبدة اسكندراني – ساندوتش» / «– طبق» / «– مكرونة ريد». بيبان
+   كمان في سطر السلة، والأسعار والأسماء الأصلية زي ما هي.
+
+   شكل الصنف:
+     { name: 'كبدة اسكندراني', price: 30 }                       // سعر واحد
+     { name: 'كبدة بالردة', price: 30, desc: 'وصف تحت الاسم' }     // سعر واحد + وصف
+     { name: 'كفتة', options: [ { label:'وسط 100 جرام', price:75 },
+                                { label:'كبير 200 جرام', price:140 } ] }  // سعرين
+
+   ملاحظة: أسماء الأقسام والأسعار منقولة زي ما هي في المنيو المطبوع.
+   الصنف اللي ليه أكتر من سعر بيظهر في سطر المنيو بلافتة واضحة لكل سعر
+   («وسط 100 جرام 50 · كبير 200 جرام 100») بنفس أسماء الأوبشنز اللي في الشيت.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  K.menu = [
+
+    {
+      id: 'sandwiches',
+      title: 'ساندوتشات واحد كبدة',
+      short: 'ساندوتش',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      note: 'فينو و بلدي',
+      bread: ['فينو', 'بلدي'],
+      items: [
+        { name: 'كبدة اسكندراني', price: 30 },
+        { name: 'سجق اسكندراني', price: 30 },
+        { name: 'سجق جريل', price: 30 },
+        { name: 'كبدة بالردة', price: 30 },
+        { name: 'كبدة و سجق', price: 30 },
+        { name: 'سوسيس', price: 30 },
+        { name: 'كفتة', options: [ { label: 'عادي', price: 40 }, { label: 'كبير', price: 50 } ] },
+        { name: 'شيش طاووق', price: 45 },
+        { name: 'استربس', price: 30 },
+        { name: 'كوردن بلو', price: 30 },
+        { name: 'بانيه', price: 30 },
+        { name: 'بطاطس', price: 15 },
+        { name: 'بطاطس سوري', price: 40 }
+      ]
+    },
+
+    {
+      id: 'hawawshi',
+      title: 'الحواوشي',
+      short: 'حواوشي',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      items: [
+        { name: 'حواوشي لحمة', price: 50 },
+        { name: 'حواوشي لحمة موزريلا', price: 60 },
+        { name: 'حواوشي وش بيتزا', price: 60 },
+        { name: 'حواوشي سجق', price: 50 },
+        { name: 'حواوشي سجق موزريلا', price: 60 }
+      ]
+    },
+
+    {
+      id: 'half-box',
+      title: 'بوكس النص ½',
+      short: 'بوكس نص',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      items: [
+        { name: 'بوكس النص', price: 100, desc: '٥ نص كبدة اسكندراني + بطاطس' }
+      ]
+    },
+
+    {
+      id: 'orders',
+      title: 'الطلبات',
+      short: 'طبق',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      items: [
+        { name: 'كبدة اسكندراني', options: [ { label: 'وسط 100 جرام', price: 50 }, { label: 'كبير 200 جرام', price: 100 } ] },
+        { name: 'كبدة بالردة', options: [ { label: 'وسط 100 جرام', price: 50 }, { label: 'كبير 200 جرام', price: 100 } ] },
+        { name: 'كبدة جريل', options: [ { label: 'وسط 100 جرام', price: 50 }, { label: 'كبير 200 جرام', price: 100 } ] },
+        { name: 'كبدة و سجق', options: [ { label: 'وسط 100 جرام', price: 50 }, { label: 'كبير 200 جرام', price: 100 } ] },
+        { name: 'سجق اسكندراني', options: [ { label: 'وسط 100 جرام', price: 50 }, { label: 'كبير 200 جرام', price: 100 } ] },
+        { name: 'سجق جريل', options: [ { label: 'وسط 100 جرام', price: 50 }, { label: 'كبير 200 جرام', price: 100 } ] },
+        { name: 'كفتة', options: [ { label: 'وسط 100 جرام', price: 75 }, { label: 'كبير 200 جرام', price: 140 } ] }
+      ]
+    },
+
+    {
+      id: 'boxes',
+      title: 'بوكسات',
+      short: 'بوكس',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      items: [
+        { name: 'بوكس السنجل', price: 130, desc: '2 كبدة – 1 كفتة – 1 حواوشي' },
+        { name: 'بوكس الدبل', price: 250, desc: '3 كبدة – 2 كفتة – 2 حواوشي' },
+        { name: 'بوكس الشلة', price: 470, desc: '4 كبدة – 3 كفتة – 3 حواوشي – 4 سجق' }
+      ]
+    },
+
+    {
+      id: 'pasta-red',
+      title: 'مكرونة ريد صوص',
+      short: 'مكرونة ريد',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      items: [
+        { name: 'سادة', price: 35 },
+        { name: 'كبدة اسكندراني', price: 65 },
+        { name: 'كبدة و سجق', price: 65 },
+        { name: 'سجق اسكندراني', price: 65 },
+        { name: 'سجق جريل', price: 70 },
+        { name: 'استربس', price: 75 },
+        { name: 'كوردن بلو', price: 75 },
+        { name: 'بانيه', price: 75 },
+        { name: 'كفتة', price: 90 }
+      ]
+    },
+
+    {
+      id: 'pasta-white',
+      title: 'مكرونة وايت صوص',
+      short: 'مكرونة وايت',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      items: [
+        { name: 'سادة', price: 50 },
+        { name: 'بانيه', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
+        { name: 'استربس', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 80 } ] },
+        { name: 'كوردن بلو', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 80 } ] },
+        { name: 'كرسي', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
+        { name: 'شيش طاووق', price: 100 },
+        { name: 'سوسيس', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
+        { name: 'سجق جريل', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
+        { name: 'سجق اسكندراني', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
+        { name: 'كبدة اسكندراني', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
+        { name: 'كبدة و سجق', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
+        { name: 'كفتة', options: [ { label: 'صغير', price: 65 }, { label: 'كبير', price: 100 } ] }
+      ]
+    },
+
+    {
+      id: 'meals',
+      title: 'وجبات',
+      short: 'وجبة',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      note: 'مكرونة وايت صوص + بطاطس + مخلل',
+      items: [
+        { name: 'كبدة اسكندراني', price: 90 },
+        { name: 'كبدة جريل', price: 100 },
+        { name: 'سجق اسكندراني', price: 90 },
+        { name: 'سجق جريل', price: 95 },
+        { name: 'شيش', price: 120 },
+        { name: 'كفتة', price: 120 },
+        { name: 'استربس', price: 120 },
+        { name: 'بانيه', price: 95 },
+        { name: 'كوردن بلو', price: 95 }
+      ]
+    },
+
+    {
+      id: 'extras',
+      title: 'اضافات',
+      short: 'إضافة',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      items: [
+        { name: 'ويسكي حلال', price: 10 },
+        { name: 'باكت بطاطس', options: [ { label: 'صغير', price: 25 }, { label: 'كبير', price: 45 } ] },
+        { name: 'باكت بطاطس موزريلا', price: 35 },
+        { name: 'باكت بطاطس كرسي', price: 45 },
+        { name: 'مخلل', price: 5 },
+        { name: 'طحينة', price: 5 }
+      ]
+    }
+
+  ];
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/state.js ===== */
+/* =========================================================================
+   حالة الواجهة المشتركة بين الأجزاء — طريقة الاستلام الحالية وآخر لينك
+   واتساب اتفتح (عشان زرار «افتح واتساب تاني»).
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  K.state = {
+    mode: K.config.delivery.enabled ? 'delivery' : 'pickup',
+    lastWaUrl: ''
+  };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/cart.js ===== */
+/* =========================================================================
+   السلة — البيانات بس: الإضافة، الكمية، الحذف، الإجمالي، العيش،
+   والحفظ في المتصفح.
+   مفيش أي كلام بيتكتب هنا؛ النصوص في strings.js، والرسالة في whatsapp.js.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var C = K.config;
+  var KEY = C.storageKey;
+  var cur = C.currency;
+  var norm = K.arabic.norm;
+
+  var lines = load();
+  var listeners = [];
+
+  /* ---------- فهرسة المنيو ----------
+     كل صنف بياخد رقم ثابت (_id)، وقسمه (_section / _secTitle / _secShort)،
+     والاسم اللي بيتعرض (_label: بيتأهّل باسم القسم لو الاسم متكرر)،
+     ونص جاهز للبحث (_search: الاسم والوصف والقسم وأسماء الأحجام). */
+  var items = {};
+  var repeats = {};
+
+  K.menu.forEach(function (sec) {
+    sec.items.forEach(function (it) {
+      var base = norm(it.name);
+      repeats[base] = (repeats[base] || 0) + 1;
+    });
+  });
+
+  K.menu.forEach(function (sec, si) {
+    sec.items.forEach(function (it, ii) {
+      it._id = sec.id + ':' + ii;
+      it._section = si;
+      it._bread = it.bread || sec.bread || null;
+      it._secTitle = sec.title;
+      it._secShort = sec.short || sec.title;
+      it._label = (repeats[norm(it.name)] > 1 && sec.short)
+        ? it.name + ' – ' + sec.short
+        : it.name;
+      it._search = norm([
+        it.name,
+        it._label,
+        it.desc || '',
+        sec.title,
+        sec.short || '',
+        sec.note || '',
+        (it.options || []).map(function (o) { return o.label; }).join(' ')
+      ].join(' '));
+      items[it._id] = it;
+    });
+  });
+
+  function item(id) { return items[id]; }
+
+  /* ---------- الحفظ والتحميل ---------- */
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (l) {
+        return l && l.key && typeof l.price === 'number' && l.qty > 0;
+      });
+    } catch (e) { return []; }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(lines)); } catch (e) {}
+  }
+
+  function emit() {
+    save();
+    listeners.forEach(function (fn) { fn(); });
+  }
+
+  /* ---------- المفتاح: نفس الصنف + نفس الاختيارات = نفس السطر ---------- */
+  function keyOf(itemId, opt, bread) {
+    return itemId + '|' + (opt || '') + '|' + (bread || '');
+  }
+
+  function findLine(key) {
+    var out = null;
+    lines.forEach(function (l) { if (l.key === key) out = l; });
+    return out;
+  }
+
+  /* ---------- عمليات السلة ---------- */
+  function add(it, sel) {
+    sel = sel || {};
+    var price = it.price;
+    if (sel.opt && it.options) {
+      it.options.forEach(function (o) { if (o.label === sel.opt) price = o.price; });
+    }
+    var key = keyOf(it._id, sel.opt, sel.bread);
+    var found = findLine(key);
+
+    if (found) {
+      found.qty += 1;
+    } else {
+      lines.push({
+        key: key,
+        id: it._id,
+        sec: it._section,
+        name: it.name,
+        opt: sel.opt || null,
+        bread: sel.bread || null,
+        price: price,
+        qty: 1
+      });
+    }
+    emit();
+    return found || lines[lines.length - 1];
+  }
+
+  function changeQty(key, delta) {
+    lines.forEach(function (l, i) {
+      if (l.key !== key) return;
+      l.qty += delta;
+      if (l.qty <= 0) lines.splice(i, 1);
+    });
+    emit();
+  }
+
+  function remove(key) {
+    lines = lines.filter(function (l) { return l.key !== key; });
+    emit();
+  }
+
+  function clear() {
+    lines = [];
+    emit();
+  }
+
+  /* ---------- العيش ---------- */
+  function breadOptions(id) {
+    var it = items[id];
+    return (it && it._bread) ? it._bread.slice() : [];
+  }
+
+  /* بيغيّر عيش سطر واحد. لو فيه سطر تاني بنفس الصنف والاختيارات بنفس العيش
+     الجديد، السطرين بيتجمعوا في سطر واحد. */
+  function applyBread(key, bread) {
+    var line = findLine(key);
+    if (!line || !line.bread || line.bread === bread) return null;
+    var newKey = keyOf(line.id, line.opt, bread);
+    var twin = findLine(newKey);
+    line.bread = bread;
+    line.key = newKey;
+    if (twin) {
+      twin.qty += line.qty;
+      lines = lines.filter(function (l) { return l !== line; });
+    }
+    return line;
+  }
+
+  function setBread(key, bread) {
+    var line = applyBread(key, bread);
+    if (line) emit();
+    return line;
+  }
+
+  /* فينو ⇄ بلدي على سطر واحد */
+  function toggleBread(key) {
+    var line = findLine(key);
+    if (!line) return null;
+    var opts = breadOptions(line.id);
+    if (opts.length < 2) return null;
+    var i = opts.indexOf(line.bread);
+    return setBread(key, opts[(i + 1) % opts.length]);
+  }
+
+  /* جاهزة لاختيار جماعي بعدين: بتغيّر العيش في كل سطر ليه عيش، بترجّع عدد
+     السطور اللي اتغيرت. مش مربوطة بزرار دلوقتي. */
+  function setBreadAll(bread) {
+    var keys = lines.filter(function (l) { return l.bread; }).map(function (l) { return l.key; });
+    var changed = 0;
+    keys.forEach(function (k) { if (applyBread(k, bread)) changed += 1; });
+    if (changed) emit();
+    return changed;
+  }
+
+  /* ---------- الأرقام ---------- */
+  function count() {
+    return lines.reduce(function (n, l) { return n + l.qty; }, 0);
+  }
+
+  function subtotal() {
+    return lines.reduce(function (n, l) { return n + l.price * l.qty; }, 0);
+  }
+
+  function fee(mode) {
+    if (!C.delivery.enabled || mode !== 'delivery') return 0;
+    return Number(C.delivery.fee) || 0;
+  }
+
+  function totals(mode) {
+    var sub = subtotal();
+    var f = fee(mode);
+    return { sub: sub, fee: f, total: sub + f };
+  }
+
+  /* السطر اللي بيظهر تحت الإجمالي (مش شامل التوصيل) */
+  function payNote(mode) {
+    if (!C.delivery.enabled || mode !== 'delivery') return '';
+    if ((Number(C.delivery.fee) || 0) > 0) return '';
+    return C.delivery.note || '';
+  }
+
+  /* ---------- وصف السطر ---------- */
+  function extras(line) {
+    var out = [];
+    if (line.opt) out.push(line.opt);
+    if (line.bread) out.push(line.bread);
+    return out;
+  }
+
+  /* اسم القسم المختصر لسطر في السلة (ساندوتش / طبق / مكرونة ريد …) */
+  function secLabel(line) {
+    var it = items[line.id];
+    return it ? it._secShort : '';
+  }
+
+  /* اللي بيظهر في السلة: كبدة بالردة - وسط 100 جرام · فينو */
+  function label(line) {
+    var ex = extras(line);
+    return line.name + (ex.length ? ' - ' + ex.join(' · ') : '');
+  }
+
+  /* اللي بيتبعت في واتساب: كبدة بالردة (وسط 100 جرام · فينو) */
+  function waLabel(line) {
+    var ex = extras(line);
+    return line.name + (ex.length ? ' (' + ex.join(' · ') + ')' : '');
+  }
+
+  /* ---------- تجميع السطور تحت أقسام المنيو بالترتيب ---------- */
+  function grouped() {
+    var out = [];
+    K.menu.forEach(function (sec, si) {
+      var secLines = lines.filter(function (l) { return l.sec === si; });
+      if (secLines.length) out.push({ title: sec.title, lines: secLines });
+    });
+    return out;
+  }
+
+  function onChange(fn) { listeners.push(fn); }
+
+  K.cart = {
+    items: items,
+    item: item,
+    lines: function () { return lines; },
+    add: add,
+    changeQty: changeQty,
+    remove: remove,
+    clear: clear,
+    count: count,
+    subtotal: subtotal,
+    totals: totals,
+    payNote: payNote,
+    label: label,
+    waLabel: waLabel,
+    secLabel: secLabel,
+    breadOptions: breadOptions,
+    setBread: setBread,
+    toggleBread: toggleBread,
+    setBreadAll: setBreadAll,
+    grouped: grouped,
+    onChange: onChange,
+    currency: function () { return cur; }
+  };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/customer.js ===== */
+/* =========================================================================
+   بيانات العميل — الاسم والموبايل والعنوان محفوظين على جهاز العميل نفسه
+   (localStorage)، عشان الطلب الجاي يتملى لوحده.
+   مفيش أي حاجة بتتبعت للسيرفر: البيانات قاعدة في المتصفح بس.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var KEY = K.config.storageKey + '.customer';
+  var data = load();
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') return {};
+      return {
+        name: typeof o.name === 'string' ? o.name : '',
+        phone: typeof o.phone === 'string' ? o.phone : '',
+        address: typeof o.address === 'string' ? o.address : ''
+      };
+    } catch (e) { return {}; }
+  }
+
+  function get() { return data; }
+
+  function has() {
+    return !!(data.name || data.phone || data.address);
+  }
+
+  function save(values) {
+    data = {
+      name: (values && values.name) || '',
+      phone: (values && values.phone) || '',
+      address: (values && values.address) || ''
+    };
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  }
+
+  function clear() {
+    data = {};
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  }
+
+  K.customer = { get: get, has: has, save: save, clear: clear };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/last-order.js ===== */
+/* =========================================================================
+   آخر طلب — بيتحفظ على جهاز العميل عشان يقدر يرجّعه للسلة بضغطة واحدة
+   («اطلب نفس الطلب»). بيتخزن كوبي من سطور السلة وقت الإرسال.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var KEY = K.config.storageKey + '.last';
+  var cart = K.cart;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !Array.isArray(o.lines) || !o.lines.length) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+
+  function has() { return !!load(); }
+
+  /* بينادي بعد ما الطلب يتبعت */
+  function save() {
+    var lines = cart.lines().map(function (l) {
+      return {
+        id: l.id,
+        name: l.name,
+        opt: l.opt,
+        bread: l.bread,
+        price: l.price,
+        qty: l.qty
+      };
+    });
+    if (!lines.length) return;
+    var snapshot = {
+      lines: lines,
+      total: cart.totals(K.state.mode).total,
+      count: cart.count(),
+      at: Date.now()
+    };
+    try { localStorage.setItem(KEY, JSON.stringify(snapshot)); } catch (e) {}
+  }
+
+  function clear() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  }
+
+  /* بيرجّع الأصناف للسلة (بيفضي السلة الأول) وبيرجّع عدد الأصناف اللي رجعت */
+  function restore() {
+    var snapshot = load();
+    if (!snapshot) return 0;
+    cart.clear();
+    var restored = 0;
+    snapshot.lines.forEach(function (line) {
+      var item = cart.item(line.id);
+      if (!item) return; /* الصنف اتشال من المنيو */
+      for (var i = 0; i < (line.qty || 1); i++) {
+        cart.add(item, { opt: line.opt, bread: line.bread });
+        restored += 1;
+      }
+    });
+    return restored;
+  }
+
+  K.lastOrder = { save: save, load: load, has: has, clear: clear, restore: restore };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/whatsapp.js ===== */
+/* =========================================================================
+   رسالة واتساب — بتبني نص الرسالة اللي بتوصل للمطبخ وبتطلع لينك wa.me.
+   النصوص كلها في strings.js تحت text.wa، والأرقام في config.js.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var C = K.config;
+  var T = K.text.wa;
+  var cur = C.currency;
+
+  /* order = { name, phone, address, notes, mode } */
+  function build(order) {
+    var out = [];
+    out.push(T.header(C.name));
+
+    var n = 0;
+    K.cart.grouped().forEach(function (group) {
+      out.push('*' + group.title + '*');
+      group.lines.forEach(function (l) {
+        n += 1;
+        out.push(T.line(n, K.cart.waLabel(l), l.qty, l.price * l.qty, cur));
+      });
+    });
+
+    var t = K.cart.totals(order.mode);
+    out.push(T.divider);
+    out.push(T.total(t.total, cur));
+    var note = K.cart.payNote(order.mode);
+    if (note) out.push(T.warn + note);
+    out.push(T.divider);
+
+    out.push(T.modeLabel + (order.mode === 'delivery' ? T.modeDelivery : T.modePickup));
+    out.push(T.name + order.name);
+    out.push(T.phone + order.phone);
+    if (order.mode === 'delivery' && order.address) out.push(T.address + order.address);
+    if (order.notes) out.push(T.notes + order.notes);
+    out.push('');
+    out.push(T.stamp(new Date()));
+    return out.join('\n');
+  }
+
+  function link(message) {
+    return 'https://wa.me/' + digits(C.whatsapp) + '?text=' + encodeURIComponent(message);
+  }
+
+  function digits(v) { return String(v || '').replace(/[^0-9]/g, ''); }
+
+  K.whatsapp = { build: build, link: link, digits: digits };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/validate.js ===== */
+/* =========================================================================
+   فحص بيانات الطلب — الاسم، رقم الموبايل، والعنوان.
+   كل قواعد الفحص هنا؛ رسايل الخطأ في strings.js تحت text.errors.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var T = K.text;
+
+  /* بيحوّل أي كتابة لرقم مصري عادي: ٠١٠... أو +2011... أو 11 رقم من غير 0 */
+  function normPhone(v) {
+    var map = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
+    var s = String(v || '')
+      .replace(/[٠-٩]/g, function (d) { return map[d]; })
+      .replace(/[^0-9+]/g, '');
+    if (/^\+?20\d{10}$/.test(s)) s = '0' + s.replace(/^\+?20/, '');
+    else if (/^1[0125]\d{8}$/.test(s)) s = '0' + s;
+    return s;
+  }
+
+  var MOBILE = /^01[0125]\d{8}$/;
+
+  function name(v) {
+    return String(v || '').trim().length >= 2 ? '' : T.errors.name;
+  }
+
+  function phone(v) {
+    return MOBILE.test(normPhone(v)) ? '' : T.errors.phone;
+  }
+
+  function address(v, mode) {
+    if (mode !== 'delivery') return '';
+    return String(v || '').trim().length >= 6 ? '' : T.errors.address;
+  }
+
+  /* بيرجع { ok, errors:{name, phone, address} } */
+  function order(values, mode) {
+    var errors = {
+      name: name(values.name),
+      phone: phone(values.phone),
+      address: address(values.address, mode)
+    };
+    var ok = !errors.name && !errors.phone && !errors.address;
+    return { ok: ok, errors: errors };
+  }
+
+  K.validate = {
+    normPhone: normPhone,
+    name: name,
+    phone: phone,
+    address: address,
+    order: order
+  };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/ui/kit.js ===== */
+/* =========================================================================
+   أدوات الواجهة المشتركة — إنشاء العناصر، الشيتات (اللى بتطلع من تحت)،
+   والرسالة السريعة (التوست). مفيش نصوص هنا.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var ui = K.ui = K.ui || {};
+
+  ui.$ = function (sel, root) { return (root || document).querySelector(sel); };
+  ui.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  ui.el = function (tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+
+  ui.btn = function (text, cls, onClick) {
+    var b = ui.el('button', cls || null, text);
+    b.type = 'button';
+    if (onClick) b.addEventListener('click', onClick);
+    return b;
+  };
+
+  ui.pop = function (node) {
+    if (!node) return;
+    node.classList.remove('pop');
+    void node.offsetWidth;
+    node.classList.add('pop');
+  };
+
+  /* ---------- الشيتات ---------- */
+  var open = [];
+
+  function sync() {
+    var backdrop = ui.$('#backdrop');
+    var any = open.length > 0;
+    backdrop.classList.toggle('show', any);
+    document.body.classList.toggle('locked', any);
+  }
+
+  ui.sheet = {
+    open: function (sel) {
+      var s = ui.$(sel);
+      if (!s) return;
+      s.classList.add('show');
+      s.setAttribute('aria-hidden', 'false');
+      s.scrollTop = 0;
+      if (open.indexOf(sel) === -1) open.push(sel);
+      sync();
+    },
+    close: function (sel) {
+      var s = ui.$(sel);
+      if (!s) return;
+      s.classList.remove('show');
+      s.setAttribute('aria-hidden', 'true');
+      open = open.filter(function (x) { return x !== sel; });
+      sync();
+    },
+    isOpen: function (sel) {
+      var s = ui.$(sel);
+      return !!s && s.classList.contains('show');
+    },
+    closeAll: function () {
+      open.slice().forEach(function (sel) { ui.sheet.close(sel); });
+    }
+  };
+
+  /* ---------- التوست ---------- */
+  var timer = null;
+  ui.toast = function (msg) {
+    var t = ui.$('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+  };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/ui/status.js ===== */
+/* =========================================================================
+   الهيدر وقسم «المكان و المواعيد» — العنوان، المواعيد، الأرقام،
+   وزرار «اتصل بينا»، وحالة مفتوح/مقفول.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var C = K.config;
+  var T = K.text;
+  var ui = K.ui;
+
+  /* مفتوح ولا مقفول حسب ساعة الجهاز */
+  function isOpen(now) {
+    var d = now || new Date();
+    var h = d.getHours() + d.getMinutes() / 60;
+    var o = Number(C.hours.open);
+    var c = Number(C.hours.close);
+    if (isNaN(o) || isNaN(c) || o === c) return true;
+    if (o < c) return h >= o && h < c;
+    return h >= o || h < c;
+  }
+
+  function render() {
+    ui.$('#address').textContent = C.address;
+    ui.$('#infoAddress').textContent = C.address;
+    ui.$('#infoHours').textContent = C.hours.text;
+    ui.$('#hoursPill').textContent = C.hours.text;
+    ui.$('#footName').textContent = C.name + ' — ' + C.nameEn;
+    ui.$('#footNote').textContent = T.footerNote;
+    ui.$('#creditLabel').textContent = T.credit.label;
+    var credit = ui.$('#creditLink');
+    credit.textContent = T.credit.name;
+    credit.href = T.credit.url;
+    ui.$('#footCopy').textContent = T.copyright();
+
+    /* الحالة */
+    var open = isOpen();
+    var pill = ui.$('#statusPill');
+    pill.textContent = open ? T.openNow : T.closedNow;
+    pill.classList.toggle('closed', !open);
+
+    /* الأزرار */
+    var call = ui.$('#callBtn');
+    call.href = 'tel:' + K.whatsapp.digits(C.callPhone || C.phones[0] || '');
+    call.textContent = T.call;
+    ui.$('#orderBtn').textContent = T.orderNow;
+    ui.$('#orderHint').textContent = T.orderHint;
+
+    ui.$('#infoTitle').textContent = T.infoTitle;
+    ui.$('#mapsBtn').textContent = T.maps;
+    ui.$('#mapsBtn').href = C.mapsUrl || '#';
+
+    /* الأرقام */
+    var box = ui.$('#infoPhones');
+    box.innerHTML = '';
+    C.phones.forEach(function (p, i) {
+      if (i) box.appendChild(document.createTextNode(' · '));
+      var a = ui.el('a', null, p);
+      a.href = 'tel:' + K.whatsapp.digits(p);
+      box.appendChild(a);
+    });
+  }
+
+  K.ui.status = { render: render, isOpen: isOpen };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/ui/menu.js ===== */
+/* =========================================================================
+   المنيو على الصفحة — الكروت، البحث، فلتر الأقسام، سطر الصنف،
+   وشيت الاختيار (الحجم / العيش).
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var C = K.config;
+  var T = K.text;
+  var ui = K.ui;
+  var cart = K.cart;
+  var norm = K.arabic.norm;
+
+  var pickItem = null;
+  var pick = { opt: null, bread: null };
+
+  var filters = {};   /* قسم مفعّل: filters['pasta-red'] = true */
+  var query = '';     /* نص البحث زي ما العميل كتبه */
+  var total = 0;      /* عدد الأصناف كلها */
+  var bound = false;
+
+  /* ---------- بناء المنيو ---------- */
+  function render() {
+    var nav = ui.$('#cats');
+    var main = ui.$('#menu');
+    nav.innerHTML = '';
+    main.innerHTML = '';
+    total = 0;
+
+    nav.appendChild(allChip());
+    K.menu.forEach(function (sec) { nav.appendChild(chip(sec)); });
+
+    K.menu.forEach(function (sec) {
+      var card = ui.el('section', 'card');
+      card.id = 'sec-' + sec.id;
+
+      var head = ui.el('div', 'sec-head');
+      var ribbon = ui.el('h2', 'ribbon');
+      ribbon.appendChild(ui.el('span', null, sec.title));
+      head.appendChild(ribbon);
+      card.appendChild(head);
+
+      var note = sec.note || '';
+      if (sec.bread) note = (note ? note + ' · ' : '') + T.bread.sectionNote(defaultBread({ _bread: sec.bread }));
+      if (note) card.appendChild(ui.el('p', 'sec-note', note));
+
+      var list = ui.el('ul', 'items');
+      sec.items.forEach(function (it) {
+        list.appendChild(itemRow(it));
+        total += 1;
+      });
+      card.appendChild(list);
+      main.appendChild(card);
+    });
+
+    main.appendChild(emptyBox());
+
+    /* سطر «اطلب أونلاين» بيقعد في آخر أول قسم (مش في الهيدر) */
+    var hint = ui.$('#orderHint');
+    var firstCard = main.querySelector('.card');
+    if (hint && firstCard) firstCard.appendChild(hint);
+
+    if (!bound) { bindSearch(); bound = true; }
+    apply();
+  }
+
+  /* ---------- سطر الصنف ---------- */
+  function itemRow(it) {
+    var li = ui.el('li');
+    var row = ui.el('button', 'item');
+    row.type = 'button';
+    row.setAttribute('data-id', it._id);
+
+    var body = ui.el('div', 'item-body');
+    var line = ui.el('div', 'item-line');
+    line.appendChild(ui.el('span', 'item-name', it._label));
+
+    if (!it.options) {
+      line.appendChild(ui.el('span', 'dots'));
+      var price = ui.el('span', 'price', String(it.price));
+      price.setAttribute('dir', 'ltr');
+      line.appendChild(price);
+    }
+    body.appendChild(line);
+
+    if (it.desc) body.appendChild(ui.el('span', 'item-desc', it.desc));
+
+    if (it.options) body.appendChild(priceRow(it));
+
+    row.appendChild(body);
+    var add = ui.el('span', 'add', '+');
+    add.setAttribute('aria-hidden', 'true');
+    row.appendChild(add);
+    row.setAttribute('aria-label', T.addAria(it._label));
+
+    row.addEventListener('click', function () {
+      if (it.options) openPicker(it);
+      else quickAdd(it);
+    });
+
+    li.appendChild(row);
+    return li;
+  }
+
+  /* السعرين بلافتة واضحة: «وسط 100 جرام 50 · كبير 200 جرام 100» */
+  function priceRow(it) {
+    var box = ui.el('span', 'item-prices');
+    it.options.forEach(function (o, i) {
+      if (i) box.appendChild(ui.el('span', 'pp-sep', '·'));
+      var pp = ui.el('span', 'pp');
+      pp.appendChild(ui.el('span', 'pp-label', o.label));
+      var val = ui.el('b', 'pp-val', String(o.price));
+      val.setAttribute('dir', 'ltr');
+      pp.appendChild(val);
+      box.appendChild(pp);
+    });
+    return box;
+  }
+
+  function defaultBread(it) {
+    var list = it._bread || [];
+    return (C.breadDefault && list.indexOf(C.breadDefault) !== -1) ? C.breadDefault : (list[0] || '');
+  }
+
+  function quickAdd(it) {
+    var sel = {};
+    if (it._bread) sel.bread = defaultBread(it);
+    cart.add(it, sel);
+    ui.toast(T.toast.added);
+    vibrate();
+  }
+
+  function vibrate() {
+    if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  }
+
+  /* ---------- البحث ---------- */
+  function bindSearch() {
+    var input = ui.$('#searchInput');
+    var clearBtn = ui.$('#searchClear');
+    if (!input || !clearBtn) return;
+
+    input.placeholder = T.search.placeholder;
+    input.value = query;
+    clearBtn.hidden = !query;
+
+    input.addEventListener('input', function () {
+      query = input.value || '';
+      clearBtn.hidden = !query;
+      apply();
+    });
+
+    clearBtn.addEventListener('click', function () {
+      query = '';
+      input.value = '';
+      clearBtn.hidden = true;
+      input.focus();
+      apply();
+    });
+  }
+
+  /* ---------- الفلترة (بحث + أقسام) ---------- */
+  function apply() {
+    var q = norm(query);
+    var activeCount = Object.keys(filters).length;
+    var shown = 0;
+
+    K.menu.forEach(function (sec) {
+      var card = ui.$('#sec-' + sec.id);
+      if (!card) return;
+      var secOK = !activeCount || !!filters[sec.id];
+      var visible = 0;
+
+      ui.$$('.item', card).forEach(function (row) {
+        var it = cart.items[row.getAttribute('data-id')];
+        var ok = secOK && (!q || (it && it._search.indexOf(q) !== -1));
+        row.parentNode.classList.toggle('hide', !ok);
+        if (ok) visible += 1;
+      });
+
+      card.classList.toggle('hide', visible === 0);
+      shown += visible;
+    });
+
+    var empty = ui.$('#menuEmpty');
+    if (empty) empty.hidden = shown > 0;
+
+    var info = ui.$('#filterInfo');
+    if (info) {
+      var filtering = !!q || activeCount > 0;
+      info.hidden = !filtering;
+      if (filtering) info.textContent = T.search.count(shown, total);
+    }
+
+    ui.$$('#cats .chip').forEach(function (c) {
+      var id = c.getAttribute('data-sec');
+      if (!id) c.classList.toggle('on', activeCount === 0);
+      else c.classList.toggle('on', !!filters[id]);
+    });
+  }
+
+  function emptyBox() {
+    var box = ui.el('div', 'menu-empty');
+    box.id = 'menuEmpty';
+    box.hidden = true;
+    box.appendChild(ui.el('span', 'big', '🔍'));
+    box.appendChild(ui.el('strong', null, T.search.emptyTitle));
+    box.appendChild(ui.el('p', null, T.search.emptyBody));
+    return box;
+  }
+
+  /* ---------- شيبس الأقسام (فلتر: تضغط تفتح/تقفل) ---------- */
+  function allChip() {
+    var b = ui.el('button', 'chip chip-all', T.search.all);
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      Object.keys(filters).forEach(function (k) { delete filters[k]; });
+      apply();
+    });
+    return b;
+  }
+
+  function chip(sec) {
+    var b = ui.el('button', 'chip', sec.title);
+    b.type = 'button';
+    b.setAttribute('data-sec', sec.id);
+    b.addEventListener('click', function () {
+      if (filters[sec.id]) delete filters[sec.id];
+      else filters[sec.id] = true;
+      apply();
+    });
+    return b;
+  }
+
+  /* ---------- شيت الاختيار ---------- */
+  function openPicker(it) {
+    pickItem = it;
+    pick = {
+      opt: null,
+      bread: it._bread ? defaultBread(it) : null
+    };
+
+    ui.$('#pickTitle').textContent = it._label;
+    var box = ui.$('#pickOptions');
+    box.innerHTML = '';
+    if (it._bread) {
+      box.appendChild(group(T.picker.bread, it._bread.map(function (b) { return { label: b }; }), 'bread', pick.bread));
+    }
+    if (it.options) box.appendChild(group(T.picker.size, it.options, 'opt', null));
+    updateAddButton();
+
+    ui.$('#pickAdd').textContent = T.picker.add;
+    ui.sheet.open('#pickSheet');
+  }
+
+  function group(label, opts, key, selected) {
+    var g = ui.el('div', 'pick-group');
+    g.appendChild(ui.el('p', 'pick-label', label));
+    var row = ui.el('div', 'pick-btns');
+
+    opts.forEach(function (o) {
+      var b = ui.btn('', 'pick-btn' + (selected === o.label ? ' on' : ''));
+      b.setAttribute('data-key', key);
+      b.setAttribute('data-val', o.label);
+      b.appendChild(ui.el('span', null, o.label));
+      if (o.price != null) b.appendChild(ui.el('em', null, o.price + ' ' + C.currency));
+      b.addEventListener('click', function () {
+        ui.$$('.pick-btn', row).forEach(function (x) { x.classList.toggle('on', x === b); });
+        pick[key] = o.label;
+        updateAddButton();
+      });
+      row.appendChild(b);
+    });
+
+    g.appendChild(row);
+    return g;
+  }
+
+  function updateAddButton() {
+    var btn = ui.$('#pickAdd');
+    var needSize = pickItem && pickItem.options && !pick.opt;
+    var needBread = pickItem && pickItem._bread && !pick.bread;
+    btn.disabled = !!(needSize || needBread);
+    btn.textContent = needBread ? T.picker.needBread : (needSize ? T.picker.needSize : T.picker.add);
+  }
+
+  function closePicker() {
+    ui.sheet.close('#pickSheet');
+    pickItem = null;
+  }
+
+  function confirmPick() {
+    if (!pickItem) return;
+    var it = pickItem;
+    var sel = { opt: pick.opt, bread: pick.bread };
+    closePicker();
+    cart.add(it, sel);
+    ui.toast(T.toast.added);
+    vibrate();
+  }
+
+  /* ---------- زرار «الأعلى» ---------- */
+  function initTop() {
+    var btn = ui.$('#toTop');
+    if (!btn) return;
+    btn.setAttribute('aria-label', T.search.top);
+    window.addEventListener('scroll', function () {
+      btn.classList.toggle('show', window.scrollY > 520);
+    }, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  function init() {
+    ui.$('#pickAdd').addEventListener('click', function () {
+      if (!this.disabled) confirmPick();
+    });
+    ui.$('#pickSheet').addEventListener('click', function (e) {
+      if (e.target.id === 'pickSheet') closePicker();
+    });
+    initTop();
+  }
+
+  K.ui.menu = { render: render, init: init, closePicker: closePicker };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/ui/cart.js ===== */
+/* =========================================================================
+   السلة على الشاشة — الشريط اللي تحت، سطور السلة، الإجمالي، والتنبيه
+   «غير شامل التوصيل».
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var T = K.text;
+  var ui = K.ui;
+  var cart = K.cart;
+  var state = K.state;
+  var cur = K.config.currency;
+
+  function render() {
+    renderBar();
+    renderLines();
+    renderTotals();
+    renderOrderSum();
+  }
+
+  /* ---------- الشريط اللي تحت ---------- */
+  function renderBar() {
+    var t = cart.totals(state.mode);
+    var n = cart.count();
+    var bar = ui.$('#cartbar');
+
+    ui.$('#cartCount').textContent = n;
+    ui.$('#cartTotal').textContent = t.total + ' ' + cur;
+    ui.$('#cartSub').textContent = n ? (n === 1 ? T.cartBar.one : T.cartBar.many(n)) : T.cartBar.empty;
+    bar.classList.toggle('show', n > 0);
+    bar.setAttribute('aria-hidden', n ? 'false' : 'true');
+  }
+
+  /* ---------- سطور السلة ---------- */
+  function renderLines() {
+    var box = ui.$('#cartItems');
+    box.innerHTML = '';
+
+    if (!cart.lines().length) {
+      var empty = ui.el('div', 'empty');
+      empty.appendChild(ui.el('span', 'big', '🛒'));
+      empty.appendChild(document.createTextNode(T.cart.empty));
+      box.appendChild(empty);
+      return;
+    }
+
+    cart.lines().forEach(function (line) {
+      box.appendChild(lineRow(line));
+    });
+  }
+
+  function lineRow(line) {
+    var row = ui.el('div', 'cart-line');
+
+    var main = ui.el('div', 'cl-main');
+    main.appendChild(ui.el('div', 'cl-name', line.name));
+
+    /* القسم والحجم في سطر واحد: «ساندوتش · وسط 100 جرام» */
+    var meta = [];
+    var sec = cart.secLabel(line);
+    if (sec) meta.push(sec);
+    if (line.opt) meta.push(line.opt);
+    if (meta.length) main.appendChild(ui.el('div', 'cl-meta', meta.join(' · ')));
+
+    main.appendChild(ui.el('div', 'cl-price', line.qty + ' × ' + line.price + ' ' + cur));
+
+    /* العيش: بيتغيّر من هنا لكل سطر لوحده */
+    if (line.bread) main.appendChild(breadBtn(line));
+
+    row.appendChild(main);
+
+    row.appendChild(ui.el('div', 'cl-total', (line.qty * line.price) + ' ' + cur));
+
+    var st = ui.el('div', 'stepper');
+    var minus = ui.btn(line.qty === 1 ? '🗑' : '−', line.qty === 1 ? 'del' : null, function () {
+      if (line.qty === 1) cart.remove(line.key);
+      else cart.changeQty(line.key, -1);
+    });
+    minus.setAttribute('aria-label', line.qty === 1 ? T.cart.remove : T.cart.decrease);
+
+    var plus = ui.btn('+', null, function () { cart.changeQty(line.key, 1); });
+    plus.setAttribute('aria-label', T.cart.increase);
+
+    st.appendChild(minus);
+    st.appendChild(ui.el('span', null, String(line.qty)));
+    st.appendChild(plus);
+    row.appendChild(st);
+
+    return row;
+  }
+
+  /* زرار العيش: فينو ⇄ بلدي على السطر ده بس */
+  function breadBtn(line) {
+    var opts = cart.breadOptions(line.id);
+    var label = T.bread.toggle(line.bread);
+
+    if (opts.length < 2) {
+      var plain = ui.el('span', 'cl-bread', label);
+      return plain;
+    }
+
+    var b = ui.btn('', 'cl-bread');
+    b.appendChild(ui.el('span', null, label));
+    b.appendChild(ui.el('span', 'swap', '⇄'));
+    b.setAttribute('aria-label', T.bread.aria(line.bread));
+    b.addEventListener('click', function () {
+      var changed = cart.toggleBread(line.key);
+      if (changed) ui.toast(T.bread.changed(changed.bread));
+    });
+    return b;
+  }
+
+  /* ---------- الإجمالي ---------- */
+  function renderTotals() {
+    var t = cart.totals(state.mode);
+    var box = ui.$('#cartTotals');
+    box.innerHTML = '';
+
+    box.appendChild(row(T.cart.subtotal, t.sub + ' ' + cur));
+    if (t.fee > 0) box.appendChild(row(T.cart.fee, t.fee + ' ' + cur));
+
+    var total = ui.el('div', 'row total');
+    total.appendChild(ui.el('span', null, T.cart.total));
+    total.appendChild(ui.el('b', null, t.total + ' ' + cur));
+    box.appendChild(total);
+
+    var note = cart.payNote(state.mode);
+    if (note) box.appendChild(ui.el('div', 'pay-note', note));
+  }
+
+  function row(label, value) {
+    var r = ui.el('div', 'row');
+    r.appendChild(ui.el('span', null, label));
+    r.appendChild(ui.el('span', null, value));
+    return r;
+  }
+
+  /* ---------- ملخص الطلب جوه شاشة البيانات ---------- */
+  function renderOrderSum() {
+    var t = cart.totals(state.mode);
+    var n = cart.count();
+    var box = ui.$('#orderSum');
+    if (!box) return;
+    box.innerHTML = '';
+
+    box.appendChild(row(n === 1 ? T.form.itemsOne : T.form.itemsMany(n), t.sub + ' ' + cur));
+    if (t.fee > 0) box.appendChild(row(T.cart.fee, t.fee + ' ' + cur));
+
+    var total = ui.el('div', 'row total');
+    total.appendChild(ui.el('span', null, T.cart.total));
+    total.appendChild(ui.el('b', null, t.total + ' ' + cur));
+    box.appendChild(total);
+
+    var note = cart.payNote(state.mode);
+    if (note) box.appendChild(ui.el('div', 'pay-note', note));
+  }
+
+  K.ui.cart = { render: render, renderOrderSum: renderOrderSum };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/ui/checkout.js ===== */
+/* =========================================================================
+   شاشة بيانات الطلب — التوصيل/الاستلام، الحقول، الفحص، إرسال واتساب،
+   وشاشة التمام.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var C = K.config;
+  var T = K.text;
+  var ui = K.ui;
+  var cart = K.cart;
+  var state = K.state;
+
+  var VIEWS = { cart: '#cartView', checkout: '#checkoutView', done: '#doneView' };
+
+  /* ---------- التنقل بين شاشات الشيت ---------- */
+  function showView(name) {
+    Object.keys(VIEWS).forEach(function (k) {
+      ui.$(VIEWS[k]).hidden = (k !== name);
+    });
+    ui.$('#sheet').scrollTop = 0;
+    if (name === 'checkout' && K.analytics) K.analytics.track(K.analytics.steps.checkoutOpened);
+  }
+
+  /* ---------- النصوص الثابتة في الشاشة ---------- */
+  function renderTexts() {
+    ui.$('#cartTitle').textContent = T.cart.title;
+    ui.$('#clearCart').textContent = T.cart.clear;
+    ui.$('#toCheckout').textContent = T.cart.toCheckout;
+    ui.$('#cartBarBtn').textContent = T.cartBar.show;
+
+    ui.$('#checkoutTitle').textContent = T.form.title;
+    ui.$('#backToCart').setAttribute('aria-label', T.form.back);
+
+    ui.$('#labelName').textContent = T.form.name;
+    ui.$('#fName').placeholder = T.form.namePh;
+    ui.$('#labelPhone').textContent = T.form.phone;
+    ui.$('#fPhone').placeholder = T.form.phonePh;
+    ui.$('#labelMode').textContent = T.form.mode;
+    ui.$('#modeDelivery').textContent = T.form.delivery;
+    ui.$('#modePickup').textContent = T.form.pickup;
+    ui.$('#fAddress').placeholder = T.form.addressPh;
+    ui.$('#labelNotes').textContent = T.form.notes;
+    ui.$('#notesOptional').textContent = T.form.notesOptional;
+    ui.$('#fNotes').placeholder = T.form.notesPh;
+    ui.$('#sendText').textContent = T.form.send;
+    ui.$('#orderNote').textContent = C.orderNote || '';
+
+    ui.$('#doneTitle').textContent = T.done.title;
+    ui.$('#doneBody').textContent = T.done.body;
+    ui.$('#reopenWa').textContent = T.done.reopen;
+    ui.$('#newOrder').textContent = T.done.again;
+
+    /* زرار الإغلاق */
+    ui.$('#closeSheet').setAttribute('aria-label', T.cart.close);
+  }
+
+  /* ---------- التوصيل / الاستلام ---------- */
+  function setMode(mode) {
+    state.mode = mode;
+    ui.$$('#modePills .pill-btn').forEach(function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-mode') === mode);
+    });
+    ui.$('#labelAddress').textContent = mode === 'delivery' ? T.form.address : T.form.addressOptional;
+    if (mode === 'pickup') setErr('address', '');
+    ui.cart.render();
+  }
+
+  /* ---------- رسايل الخطأ ---------- */
+  function setErr(field, msg) {
+    var wrap = ui.$('#w-' + field);
+    if (!wrap) return;
+    wrap.classList.toggle('bad', !!msg);
+    var p = wrap.querySelector('.err-msg');
+    if (p) p.textContent = msg || '';
+  }
+
+  function clearErrors() {
+    ['name', 'phone', 'address'].forEach(function (f) { setErr(f, ''); });
+  }
+
+  /* ---------- قراءة الفورم ---------- */
+  function values() {
+    return {
+      name: ui.$('#fName').value.trim(),
+      phone: K.validate.normPhone(ui.$('#fPhone').value),
+      address: ui.$('#fAddress').value.trim(),
+      notes: ui.$('#fNotes').value.trim(),
+      mode: state.mode
+    };
+  }
+
+  function submit(e) {
+    e.preventDefault();
+
+    if (!cart.lines().length) {
+      ui.toast(T.errors.emptyCart);
+      return;
+    }
+
+    var v = values();
+    var res = K.validate.order(v, state.mode);
+    clearErrors();
+    Object.keys(res.errors).forEach(function (f) { setErr(f, res.errors[f]); });
+
+    if (!res.ok) {
+      var bad = ui.$('#checkoutView .field.bad');
+      if (bad) bad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    var btn = ui.$('#sendBtn');
+    btn.disabled = true;
+    setTimeout(function () { btn.disabled = false; }, 1500);
+
+    /* بنفتكر بيانات العميل وآخر طلب على جهازه */
+    if (K.ui.memory) K.ui.memory.remember(v);
+
+    if (K.analytics) K.analytics.track(K.analytics.steps.orderSent);
+    state.lastWaUrl = K.whatsapp.link(K.whatsapp.build(v));
+    window.open(state.lastWaUrl, '_blank');
+    showView('done');
+  }
+
+  /* ---------- ربط الأحداث ---------- */
+  function init() {
+    renderTexts();
+    setMode(state.mode);
+
+    ui.$('#modePills').addEventListener('click', function (e) {
+      var b = e.target.closest('.pill-btn');
+      if (b) setMode(b.getAttribute('data-mode'));
+    });
+
+    ui.$('#orderForm').addEventListener('submit', submit);
+
+    ui.$('#reopenWa').addEventListener('click', function () {
+      if (state.lastWaUrl) window.open(state.lastWaUrl, '_blank');
+    });
+
+    ui.$('#newOrder').addEventListener('click', function () {
+      cart.clear();
+      /* الملاحظات بتخص الطلب اللي راح، مش اللي جاي — بنفضيها وبس */
+      ui.$('#fNotes').value = '';
+      ui.sheet.close('#sheet');
+      showView('cart');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* أي كتابة في الحقل بتشيل رسالة الخطأ */
+    ['fName', 'fPhone', 'fAddress'].forEach(function (id) {
+      ui.$('#' + id).addEventListener('input', function () {
+        var wrap = this.closest('.field');
+        if (wrap) wrap.classList.remove('bad');
+      });
+    });
+  }
+
+  K.ui.checkout = { init: init, showView: showView, setMode: setMode };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/ui/memory.js ===== */
+/* =========================================================================
+   واجهة الذاكرة — تملية بيانات العميل في الفورم، زرار «اطلب نفس الطلب»،
+   ولينك «مسح بياناتي».
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var T = K.text;
+  var ui = K.ui;
+  var cart = K.cart;
+  var customer = K.customer;
+  var lastOrder = K.lastOrder;
+  var cur = K.config.currency;
+
+  var FIELDS = { name: '#fName', phone: '#fPhone', address: '#fAddress' };
+
+  /* ---------- تملية الفورم من البيانات المحفوظة ---------- */
+  function fillForm() {
+    var saved = customer.get();
+    Object.keys(FIELDS).forEach(function (key) {
+      var input = ui.$(FIELDS[key]);
+      if (!input) return;
+      if (!input.value && saved[key]) input.value = saved[key];
+    });
+  }
+
+  function clearForm() {
+    Object.keys(FIELDS).forEach(function (key) {
+      var input = ui.$(FIELDS[key]);
+      if (input) {
+        input.value = '';
+        var wrap = input.closest('.field');
+        if (wrap) wrap.classList.remove('bad');
+      }
+    });
+  }
+
+  /* ---------- زرار «اطلب نفس الطلب» ---------- */
+  function renderRepeat() {
+    var bar = ui.$('#repeatBar');
+    var btn = ui.$('#repeatBtn');
+    var clearWrap = ui.$('#clearDataWrap');
+    var snapshot = lastOrder.load();
+
+    if (!snapshot) {
+      bar.hidden = true;
+      btn.innerHTML = '';
+    } else {
+      bar.hidden = false;
+      btn.innerHTML = '';
+      btn.appendChild(ui.el('span', null, T.memory.repeat));
+      btn.appendChild(ui.el('small', null, T.memory.repeatSub(snapshot.count || snapshot.lines.length, snapshot.total, cur)));
+      btn.setAttribute('aria-label', T.memory.repeat);
+    }
+
+    if (clearWrap) clearWrap.hidden = !(customer.has() || !!snapshot);
+  }
+
+  /* ---------- بيتنادى بعد إرسال الطلب ---------- */
+  function remember(values) {
+    customer.save(values);
+    lastOrder.save();
+    renderRepeat();
+  }
+
+  function init() {
+    ui.$('#clearData').textContent = T.memory.clear;
+
+    ui.$('#repeatBtn').addEventListener('click', function () {
+      var restored = lastOrder.restore();
+      if (!restored) return;
+      ui.toast(T.toast.added);
+      fillForm();
+      ui.checkout.showView('cart');
+      ui.sheet.open('#sheet');
+    });
+
+    ui.$('#clearData').addEventListener('click', function () {
+      customer.clear();
+      lastOrder.clear();
+      clearForm();
+      renderRepeat();
+      ui.toast(T.memory.cleared);
+    });
+
+    fillForm();
+    renderRepeat();
+  }
+
+  K.ui.memory = { init: init, remember: remember, renderRepeat: renderRepeat, fillForm: fillForm };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/analytics.js ===== */
+/* =========================================================================
+   قياس بسيط لخطوات الطلب — بيشتغل بس لما Vercel Web Analytics يكون مفعّل
+   على المشروع. لو مش مفعّل، كل الدوال دي بتعمل لا حاجة ومفيش أي طلب بيتعمل.
+   مفيش كوكيز ولا بيانات شخصية: بنبعت اسم الخطوة وبس.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  /* الخطوات اللي بنقيسها */
+  var STEPS = {
+    siteOpened: 'site_opened',
+    cartOpened: 'cart_opened',
+    checkoutOpened: 'checkout_opened',
+    orderSent: 'order_sent'
+  };
+
+  function enabled() {
+    return typeof window.va === 'function';
+  }
+
+  function track(step, data) {
+    if (!enabled()) return;
+    try {
+      window.va('event', { name: step, data: data || {} });
+    } catch (e) {}
+  }
+
+  K.analytics = { track: track, steps: STEPS, enabled: enabled };
+
+})(window.KEBDA = window.KEBDA || {});
+
+/* ===== js/app.js ===== */
+/* =========================================================================
+   التشغيل — بيركّب الأجزاء على بعضها ويربط زراير الصفحة العامة.
+   لو بتضيف جزء جديد: اعمله ملف في js/ أو js/ui/ وحُط السطر بتاعه في
+   index.html قبل الملف ده، وبعدين ناديه من هنا.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  var T = K.text;
+  var ui = K.ui;
+  var cart = K.cart;
+  var state = K.state;
+
+  function boot() {
+    /* البيانات على الشاشة */
+    ui.status.render();
+    ui.menu.render();
+    ui.menu.init();
+    ui.checkout.init();
+    ui.memory.init();
+    ui.cart.render();
+
+    bindPage();
+    bindSheet();
+
+    if (K.analytics) K.analytics.track(K.analytics.steps.siteOpened);
+  }
+
+  /* ---------- زراير الصفحة ---------- */
+  function bindPage() {
+    ui.$('#orderBtn').addEventListener('click', function (e) {
+      e.preventDefault();
+      ui.$('#menu').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  /* ---------- شيت السلة ---------- */
+  function bindSheet() {
+    ui.$('#cartBarBtn').addEventListener('click', function () {
+      if (K.analytics) K.analytics.track(K.analytics.steps.cartOpened);
+      ui.checkout.showView('cart');
+      ui.sheet.open('#sheet');
+    });
+
+    ui.$('#closeSheet').addEventListener('click', function () { ui.sheet.close('#sheet'); });
+
+    ui.$('#backdrop').addEventListener('click', function () { ui.sheet.closeAll(); });
+
+    ui.$('#toCheckout').addEventListener('click', function () {
+      if (!cart.lines().length) { ui.toast(T.errors.emptyCart); return; }
+      ui.checkout.showView('checkout');
+    });
+
+    ui.$('#backToCart').addEventListener('click', function () {
+      ui.checkout.showView('cart');
+    });
+
+    ui.$('#clearCart').addEventListener('click', function () {
+      if (!cart.lines().length) return;
+      if (window.confirm(T.cart.confirmClear)) cart.clear();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      ui.sheet.closeAll();
+    });
+
+    /* أي تغيير في السلة بيرسم الشاشات من جديد */
+    cart.onChange(function () {
+      ui.cart.render();
+      if (cart.count() > 0) ui.pop(ui.$('#cartCount'));
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+})(window.KEBDA = window.KEBDA || {});
