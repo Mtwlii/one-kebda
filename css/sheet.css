@@ -105,6 +105,12 @@
 .cl-bread .swap{font-size:13px; font-weight:900}
 .cl-bread:active{transform:translateY(1px)}
 span.cl-bread{background:#f4f4f4; border-color:#ddd; color:#666; cursor:default}
+.cl-addons{
+  display:flex; flex-wrap:wrap; gap:4px;
+  margin-top:3px;
+  font-size:11.5px; font-weight:800; color:#7a6a00;
+}
+.cl-addons-label{color:#8a8a8a; font-weight:700}
 .cl-total{font-size:15px; font-weight:900; color:var(--red); white-space:nowrap}
 .stepper{
   display:flex; align-items:center; gap:6px;
@@ -157,6 +163,19 @@ span.cl-bread{background:#f4f4f4; border-color:#ddd; color:#666; cursor:default}
   padding:8px 10px;
   font-size:13.5px;
 }
+
+/* ---------- كارت الفرع (استلام من الفرع) ---------- */
+.branch-card{
+  border:2.5px dashed var(--ink);
+  border-radius:14px;
+  background:#FFF8C9;
+  padding:10px 12px;
+  margin:0 0 14px;
+}
+.branch-card .bc-title{margin:0 0 6px; font-size:14px; font-weight:900}
+.branch-card .bc-addr{margin:0 0 4px; font-size:13.5px; font-weight:800; line-height:1.35}
+.branch-card .bc-line{margin:0 0 2px; font-size:12px; font-weight:700; color:#5c4d00}
+.branch-card .bc-map{margin-top:9px}
 
 /* ---------- شاشة التمام ---------- */
 .done{text-align:center; padding:10px 4px 6px}

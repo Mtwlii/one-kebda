@@ -1,4 +1,4 @@
-/* css/site.css — اتولدت بـ node tools/bundle.mjs (2026-12-21 23:02 UTC).
+/* css/site.css — اتولدت بـ node tools/bundle.mjs (2026-12-21 23:45 UTC).
    عدّل في css/ و js/ وبعدين شغّل الأمر تاني. متعدّلش الملف ده بإيدك. */
 
 /* ===== css/fonts.css ===== */
@@ -434,11 +434,19 @@ img{max-width:100%}
 .items li.hide{display:none}
 .card.hide{display:none}
 
-.item{
+/* السطر = زرار بيفتح الشيت + زرار + بيضيف على طول */
+.item-wrap{
   display:flex;
   align-items:center;
   gap:8px;
-  width:100%;
+}
+
+.item{
+  flex:1 1 auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
   padding:9px 4px;
   border:0;
   border-radius:12px;
@@ -495,6 +503,19 @@ img{max-width:100%}
 .pp-val{font-size:14.5px; font-weight:900; unicode-bidi:isolate}
 .pp-sep{font-size:12px; font-weight:900; color:#b0a100}
 
+/* شارة صغيرة تحت الصنف: ليه إضافات */
+.item-addons{
+  display:inline-block;
+  margin-top:3px;
+  font-size:10.5px;
+  font-weight:800;
+  color:#7a6a00;
+  background:#FFF8C9;
+  border:1.5px dashed #d9c400;
+  border-radius:999px;
+  padding:1px 7px;
+}
+
 .add{
   flex:0 0 auto;
   width:34px; height:34px;
@@ -506,7 +527,12 @@ img{max-width:100%}
   font-size:19px; font-weight:900; line-height:1;
   box-shadow:0 2px 0 rgba(0,0,0,.25);
 }
-.item:active .add{transform:translateY(2px); box-shadow:none}
+.add{
+  padding:0;
+  font-family:inherit;
+  cursor:pointer;
+}
+.add:active{transform:translateY(2px); box-shadow:none}
 
 /* ---------- شريط العيش في أول قسم فيه عيش ---------- */
 .bread-bar{
@@ -548,7 +574,7 @@ img{max-width:100%}
   padding:0 14px;
 }
 .featured[hidden]{display:none}
-.feat-head{display:flex; align-items:center; justify-content:center; margin-bottom:8px}
+.feat-head{display:flex; align-items:center; justify-content:center; margin-bottom:6px}
 .feat-title{
   margin:0;
   font-size:15px;
@@ -576,8 +602,8 @@ img{max-width:100%}
   display:flex;
   flex-direction:column;
   align-items:flex-start;
-  gap:3px;
-  padding:12px 12px 10px;
+  gap:2px;
+  padding:9px 10px 8px;
   background:var(--paper);
   border:2.5px solid var(--ink);
   border-radius:16px;
@@ -590,19 +616,19 @@ img{max-width:100%}
 }
 .feat-card:active{transform:translateY(2px); box-shadow:none}
 .feat-sec{font-size:10.5px; font-weight:800; color:#7a6a00}
-.feat-name{font-size:15.5px; font-weight:900; line-height:1.3}
+.feat-name{font-size:14.5px; font-weight:900; line-height:1.25}
 .feat-prices{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; margin-top:2px}
 .feat-add{
-  margin-top:8px;
+  margin-top:6px;
   align-self:stretch;
   text-align:center;
   background:var(--red);
   color:#fff;
-  font-size:12.5px;
+  font-size:12px;
   font-weight:900;
   border:2px solid var(--ink);
   border-radius:999px;
-  padding:5px 10px;
+  padding:3px 10px;
 }
 @media (min-width:820px){
   /* صف واحد بس: كل الكروت بعرض متساوي، ولو زادوا عن الشاشة بيسحبوا أفقي */
@@ -725,6 +751,12 @@ img{max-width:100%}
 .cl-bread .swap{font-size:13px; font-weight:900}
 .cl-bread:active{transform:translateY(1px)}
 span.cl-bread{background:#f4f4f4; border-color:#ddd; color:#666; cursor:default}
+.cl-addons{
+  display:flex; flex-wrap:wrap; gap:4px;
+  margin-top:3px;
+  font-size:11.5px; font-weight:800; color:#7a6a00;
+}
+.cl-addons-label{color:#8a8a8a; font-weight:700}
 .cl-total{font-size:15px; font-weight:900; color:var(--red); white-space:nowrap}
 .stepper{
   display:flex; align-items:center; gap:6px;
@@ -778,6 +810,19 @@ span.cl-bread{background:#f4f4f4; border-color:#ddd; color:#666; cursor:default}
   font-size:13.5px;
 }
 
+/* ---------- كارت الفرع (استلام من الفرع) ---------- */
+.branch-card{
+  border:2.5px dashed var(--ink);
+  border-radius:14px;
+  background:#FFF8C9;
+  padding:10px 12px;
+  margin:0 0 14px;
+}
+.branch-card .bc-title{margin:0 0 6px; font-size:14px; font-weight:900}
+.branch-card .bc-addr{margin:0 0 4px; font-size:13.5px; font-weight:800; line-height:1.35}
+.branch-card .bc-line{margin:0 0 2px; font-size:12px; font-weight:700; color:#5c4d00}
+.branch-card .bc-map{margin-top:9px}
+
 /* ---------- شاشة التمام ---------- */
 .done{text-align:center; padding:10px 4px 6px}
 .done-ico{
@@ -828,11 +873,27 @@ span.cl-bread{background:#f4f4f4; border-color:#ddd; color:#666; cursor:default}
   color:var(--ink);
   resize:vertical;
 }
-.field input:focus,.field textarea:focus{
+.field select{
+  width:100%;
+  border:2.5px solid var(--ink);
+  border-radius:14px;
+  padding:12px 14px;
+  font-family:inherit;
+  font-size:16px;
+  font-weight:700;
+  background:#fdfdfd;
+  color:var(--ink);
+}
+.field select:disabled{color:#8a8a8a; background:#f4f4f4}
+.field input:focus,.field textarea:focus,.field select:focus{
   outline:3px solid rgba(215,0,0,.25);
   border-color:var(--red);
 }
-.field.bad input,.field.bad textarea{border-color:var(--red); background:#fff5f5}
+.field.bad input,.field.bad textarea,.field.bad select{border-color:var(--red); background:#fff5f5}
+.area-note{
+  margin:6px 2px 0;
+  font-size:12px; font-weight:800; color:#7a6a00;
+}
 .err-msg{
   display:none; margin:6px 2px 0;
   color:var(--red); font-size:12.5px; font-weight:800;
@@ -872,7 +933,8 @@ span.cl-bread{background:#f4f4f4; border-color:#ddd; color:#666; cursor:default}
 .pick-title{margin:2px 0 12px; font-size:18px; font-weight:900; text-align:center}
 .pick-options{display:grid; gap:10px; margin-bottom:6px}
 .pick-group{margin-bottom:14px}
-.pick-label{margin:0 2px 8px; font-size:14px; font-weight:900}
+.pick-label{margin:0 2px 8px; font-size:14px; font-weight:900; display:flex; align-items:baseline; gap:6px}
+.pick-label-opt{font-size:11.5px; font-weight:700; color:#8a8a8a}
 .pick-btns{display:flex; gap:8px; flex-wrap:wrap}
 .pick-btn{
   flex:1 1 0; min-width:104px;
@@ -889,6 +951,48 @@ span.cl-bread{background:#f4f4f4; border-color:#ddd; color:#666; cursor:default}
 .pick-btn em{font-style:normal; font-size:12px; font-weight:800; color:var(--red); white-space:nowrap}
 .pick-btn.on{background:var(--red); color:#fff}
 .pick-btn.on em{color:#FFE9A8}
+
+/* ---------- الإضافات جوه شيت الصنف ---------- */
+.pick-addons{margin-bottom:10px}
+.addon-row{
+  display:flex; align-items:center; gap:10px;
+  border:2px solid #efefef;
+  border-radius:12px;
+  padding:7px 10px;
+  margin-bottom:6px;
+}
+.addon-txt{flex:1 1 auto; min-width:0; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap}
+.addon-name{font-size:14.5px; font-weight:800}
+.addon-price{font-style:normal; font-size:12.5px; font-weight:900; color:var(--red); white-space:nowrap}
+.addon-step{
+  flex:0 0 auto;
+  display:flex; align-items:center; gap:5px;
+  border:2px solid var(--ink);
+  border-radius:999px;
+  padding:2px;
+}
+.addon-btn{
+  width:30px; height:30px; border-radius:50%;
+  border:0; background:#f2f2f2;
+  font-family:inherit;
+  font-size:17px; font-weight:900; line-height:1;
+  display:grid; place-items:center; cursor:pointer;
+}
+.addon-btn[data-dir="+"]{background:var(--red); color:#fff}
+.addon-btn.off{opacity:.35}
+.addon-qty{min-width:18px; text-align:center; font-weight:900; font-size:14px}
+
+/* سطر الإجمالي جوه الشيت */
+.pick-sum{
+  margin:2px 0 10px;
+  text-align:center;
+  font-size:15px; font-weight:900;
+  color:var(--red);
+  background:#FFF8C9;
+  border:2px dashed #d9c400;
+  border-radius:12px;
+  padding:8px 10px;
+}
 
 /* ===== css/memory.css ===== */
 /* =========================================================================
