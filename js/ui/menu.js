@@ -328,12 +328,17 @@
     var empty = ui.$('#menuEmpty');
     if (empty) empty.hidden = shown > 0;
 
+    var filtering = !!q || activeCount > 0;
+
     var info = ui.$('#filterInfo');
     if (info) {
-      var filtering = !!q || activeCount > 0;
       info.hidden = !filtering;
       if (filtering) info.textContent = T.search.count(shown, total);
     }
+
+    /* وقت البحث/الفلتر شريط «مميزة» بيختفي عشان ميزحمش النتيجة */
+    var feat = ui.$('#featured');
+    if (feat) feat.hidden = filtering || !feat.querySelector('.feat-card');
 
     ui.$$('#cats .chip').forEach(function (c) {
       var id = c.getAttribute('data-sec');

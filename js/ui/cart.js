@@ -140,7 +140,7 @@
     box.appendChild(total);
 
     var note = cart.payNote(state.mode, state.area);
-    if (note) box.appendChild(ui.el('div', 'pay-note', note));
+    if (note && cart.count()) box.appendChild(ui.el('div', 'pay-note', note));
   }
 
   function row(label, value) {
