@@ -1,6 +1,6 @@
 /* =========================================================================
-   شاشة بيانات الطلب — التوصيل/الاستلام، الحقول، الفحص، إرسال واتساب،
-   وشاشة التمام.
+   شاشة بيانات الطلب — التوصيل/الاستلام، المنطقة، الحقول، الفحص، إرسال
+   واتساب، وشاشة التمام.
    ========================================================================= */
 
 (function (K) {
@@ -21,6 +21,93 @@
     });
     ui.$('#sheet').scrollTop = 0;
     if (name === 'checkout' && K.analytics) K.analytics.track(K.analytics.steps.checkoutOpened);
+    renderBranches();
+  }
+
+  /* ---------- المنطقة ---------- */
+  function areas() { return cart.areas(); }
+
+  function areaById(id) { return cart.area(id); }
+
+  function renderAreas() {
+    var sel = ui.$('#fArea');
+    var wrap = ui.$('#w-area');
+    var list = areas();
+    if (!sel || !wrap) return;
+
+    sel.innerHTML = '';
+    if (!list.length) {
+      /* مفيش مناطق معرّفة: الحقل بيختفي والعنوان التفصيلي لوحده */
+      wrap.hidden = true;
+      state.area = null;
+      return;
+    }
+
+    var ph = ui.el('option', null, T.area.ph);
+    ph.value = '';
+    sel.appendChild(ph);
+
+    list.forEach(function (a) {
+      var o = ui.el('option', null, a.name);
+      o.value = a.id;
+      sel.appendChild(o);
+    });
+
+    sel.value = state.area || '';
+    updateAreaNote();
+  }
+
+  function updateAreaNote() {
+    var note = ui.$('#areaNote');
+    if (!note) return;
+    var a = areaById(state.area);
+    var parts = [];
+    if (a && a.eta) parts.push(T.area.eta(a.eta));
+    if (a && Number(a.fee) > 0) parts.push(T.area.fee(a.fee, C.currency));
+    note.textContent = parts.length ? T.area.note(parts) : '';
+    note.hidden = !parts.length;
+  }
+
+  function setArea(id) {
+    state.area = id || null;
+    var sel = ui.$('#fArea');
+    if (sel && sel.value !== (id || '')) sel.value = id || '';
+    updateAreaNote();
+    ui.cart.render();
+  }
+
+  /* ---------- كارت الفرع (استلام من الفرع) ---------- */
+  function fillBranch(box) {
+    if (!box) return;
+    box.innerHTML = '';
+
+    box.appendChild(ui.el('p', 'bc-title', T.branch.title));
+    box.appendChild(ui.el('p', 'bc-addr', C.address));
+    box.appendChild(ui.el('p', 'bc-line', T.branch.hours(C.hours.text)));
+
+    var phones = (C.phones || []).join(' · ');
+    if (phones) box.appendChild(ui.el('p', 'bc-line', T.branch.phones(phones)));
+
+    var map = ui.el('a', 'btn btn-red btn-block bc-map', T.branch.map);
+    map.href = C.mapsUrl || '#';
+    map.target = '_blank';
+    map.rel = 'noopener';
+    box.appendChild(map);
+  }
+
+  function renderBranches() {
+    var pickup = state.mode === 'pickup';
+    var inCheckout = ui.$('#branchCard');
+    var inDone = ui.$('#doneBranch');
+
+    if (inCheckout) {
+      inCheckout.hidden = !pickup;
+      if (pickup) fillBranch(inCheckout);
+    }
+    if (inDone) {
+      inDone.hidden = !pickup;
+      if (pickup) fillBranch(inDone);
+    }
   }
 
   /* ---------- النصوص الثابتة في الشاشة ---------- */
@@ -40,6 +127,7 @@
     ui.$('#labelMode').textContent = T.form.mode;
     ui.$('#modeDelivery').textContent = T.form.delivery;
     ui.$('#modePickup').textContent = T.form.pickup;
+    ui.$('#labelArea').textContent = T.area.label;
     ui.$('#fAddress').placeholder = T.form.addressPh;
     ui.$('#labelNotes').textContent = T.form.notes;
     ui.$('#notesOptional').textContent = T.form.notesOptional;
@@ -62,8 +150,18 @@
     ui.$$('#modePills .pill-btn').forEach(function (b) {
       b.classList.toggle('is-on', b.getAttribute('data-mode') === mode);
     });
-    ui.$('#labelAddress').textContent = mode === 'delivery' ? T.form.address : T.form.addressOptional;
-    if (mode === 'pickup') setErr('address', '');
+
+    var delivery = mode === 'delivery';
+    ui.$('#labelAddress').textContent = delivery ? T.form.addressDetail : T.form.addressOptional;
+
+    var areaWrap = ui.$('#w-area');
+    if (areaWrap) areaWrap.hidden = !delivery || !areas().length;
+
+    if (!delivery) {
+      setErr('address', '');
+      setErr('area', '');
+    }
+    renderBranches();
     ui.cart.render();
   }
 
@@ -77,14 +175,17 @@
   }
 
   function clearErrors() {
-    ['name', 'phone', 'address'].forEach(function (f) { setErr(f, ''); });
+    ['name', 'phone', 'area', 'address'].forEach(function (f) { setErr(f, ''); });
   }
 
   /* ---------- قراءة الفورم ---------- */
   function values() {
+    var a = areaById(state.area);
     return {
       name: ui.$('#fName').value.trim(),
       phone: K.validate.normPhone(ui.$('#fPhone').value),
+      area: state.area || '',
+      areaName: a ? a.name : '',
       address: ui.$('#fAddress').value.trim(),
       notes: ui.$('#fNotes').value.trim(),
       mode: state.mode
@@ -126,12 +227,26 @@
   /* ---------- ربط الأحداث ---------- */
   function init() {
     renderTexts();
+    renderAreas();
+
+    /* المنطقة المحفوظة على جهاز العميل */
+    var saved = (K.customer && K.customer.get()) || {};
+    if (saved.area && areaById(saved.area)) setArea(saved.area);
+
     setMode(state.mode);
 
     ui.$('#modePills').addEventListener('click', function (e) {
       var b = e.target.closest('.pill-btn');
       if (b) setMode(b.getAttribute('data-mode'));
     });
+
+    var areaSel = ui.$('#fArea');
+    if (areaSel) {
+      areaSel.addEventListener('change', function () {
+        setArea(this.value);
+        setErr('area', '');
+      });
+    }
 
     ui.$('#orderForm').addEventListener('submit', submit);
 
@@ -157,6 +272,6 @@
     });
   }
 
-  K.ui.checkout = { init: init, showView: showView, setMode: setMode };
+  K.ui.checkout = { init: init, showView: showView, setMode: setMode, setArea: setArea };
 
 })(window.KEBDA = window.KEBDA || {});

@@ -21,13 +21,13 @@
 
   /* ---------- الشريط اللي تحت ---------- */
   function renderBar() {
-    var t = cart.totals(state.mode);
+    var t = cart.totals(state.mode, state.area);
     var n = cart.count();
     var bar = ui.$('#cartbar');
 
     ui.$('#cartCount').textContent = n;
     ui.$('#cartTotal').textContent = t.total + ' ' + cur;
-    ui.$('#cartSub').textContent = n ? (n === 1 ? T.cartBar.one : T.cartBar.many(n)) : T.cartBar.empty;
+    ui.$('#cartSub').textContent = n ? T.items(n) : T.cartBar.empty;
     bar.classList.toggle('show', n > 0);
     bar.setAttribute('aria-hidden', n ? 'false' : 'true');
   }
@@ -63,6 +63,9 @@
     if (line.opt) meta.push(line.opt);
     if (meta.length) main.appendChild(ui.el('div', 'cl-meta', meta.join(' · ')));
 
+    /* الإضافات: سطر تابع بيوضّح كل إضافة وسعرها */
+    if (line.addons && line.addons.length) main.appendChild(addonLine(line));
+
     main.appendChild(ui.el('div', 'cl-price', line.qty + ' × ' + line.price + ' ' + cur));
 
     /* العيش: بيتغيّر من هنا لكل سطر لوحده */
@@ -90,6 +93,17 @@
     return row;
   }
 
+  /* «إضافات: مخلل +5 · طحينة ×2 +10» */
+  function addonLine(line) {
+    var parts = line.addons.map(function (a) {
+      return cart.addonLabel(a) + ' +' + (a.price * a.qty);
+    });
+    var box = ui.el('div', 'cl-addons');
+    box.appendChild(ui.el('span', 'cl-addons-label', T.cart.addons));
+    box.appendChild(ui.el('span', null, parts.join(' · ')));
+    return box;
+  }
+
   /* زرار العيش: فينو ⇄ بلدي على السطر ده بس */
   function breadBtn(line) {
     var opts = cart.breadOptions(line.id);
@@ -113,7 +127,7 @@
 
   /* ---------- الإجمالي ---------- */
   function renderTotals() {
-    var t = cart.totals(state.mode);
+    var t = cart.totals(state.mode, state.area);
     var box = ui.$('#cartTotals');
     box.innerHTML = '';
 
@@ -125,7 +139,7 @@
     total.appendChild(ui.el('b', null, t.total + ' ' + cur));
     box.appendChild(total);
 
-    var note = cart.payNote(state.mode);
+    var note = cart.payNote(state.mode, state.area);
     if (note) box.appendChild(ui.el('div', 'pay-note', note));
   }
 
@@ -138,13 +152,13 @@
 
   /* ---------- ملخص الطلب جوه شاشة البيانات ---------- */
   function renderOrderSum() {
-    var t = cart.totals(state.mode);
+    var t = cart.totals(state.mode, state.area);
     var n = cart.count();
     var box = ui.$('#orderSum');
     if (!box) return;
     box.innerHTML = '';
 
-    box.appendChild(row(n === 1 ? T.form.itemsOne : T.form.itemsMany(n), t.sub + ' ' + cur));
+    box.appendChild(row(T.items(n), t.sub + ' ' + cur));
     if (t.fee > 0) box.appendChild(row(T.cart.fee, t.fee + ' ' + cur));
 
     var total = ui.el('div', 'row total');
@@ -152,7 +166,7 @@
     total.appendChild(ui.el('b', null, t.total + ' ' + cur));
     box.appendChild(total);
 
-    var note = cart.payNote(state.mode);
+    var note = cart.payNote(state.mode, state.area);
     if (note) box.appendChild(ui.el('div', 'pay-note', note));
   }
 

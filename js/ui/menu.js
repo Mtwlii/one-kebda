@@ -1,6 +1,6 @@
 /* =========================================================================
    المنيو على الصفحة — الكروت، البحث، فلتر الأقسام، سطر الصنف،
-   وشيت الاختيار (الحجم / العيش).
+   وشيت الاختيار (الحجم / العيش / الإضافات).
    ========================================================================= */
 
 (function (K) {
@@ -13,7 +13,7 @@
   var norm = K.arabic.norm;
 
   var pickItem = null;
-  var pick = { opt: null, bread: null };
+  var pick = { opt: null, bread: null, addons: {} };
 
   var filters = {};   /* قسم مفعّل: filters['pasta-red'] = true */
 
@@ -36,6 +36,11 @@
   var query = '';     /* نص البحث زي ما العميل كتبه */
   var total = 0;      /* عدد الأصناف كلها */
   var bound = false;
+
+  /* ---------- الإضافات (من بيانات المنيو نفسها) ---------- */
+  function addonsFor(it) {
+    return (K.addons && K.addons.forItem) ? K.addons.forItem(it) : [];
+  }
 
   /* ---------- بناء المنيو ---------- */
   function render() {
@@ -85,9 +90,13 @@
     apply();
   }
 
-  /* ---------- سطر الصنف ---------- */
+  /* ---------- سطر الصنف ----------
+     سطر الصنف بيفتح الشيت (حجم/عيش/إضافات)، وزرار + بيضيف على طول.
+     الصنف اللي مالوش اختيارات خالص: الاتنين بيضيفوا على طول. */
   function itemRow(it) {
     var li = ui.el('li');
+    var wrap = ui.el('div', 'item-wrap');
+
     var row = ui.el('button', 'item');
     row.type = 'button';
     row.setAttribute('data-id', it._id);
@@ -107,19 +116,26 @@
     if (it.desc) body.appendChild(ui.el('span', 'item-desc', it.desc));
 
     if (it.options) body.appendChild(priceRow(it));
+    if (addonsFor(it).length) body.appendChild(addonsHint());
 
     row.appendChild(body);
-    var add = ui.el('span', 'add', '+');
-    add.setAttribute('aria-hidden', 'true');
-    row.appendChild(add);
-    row.setAttribute('aria-label', T.addAria(it._label));
+    row.setAttribute('aria-label', T.openAria(it._label));
 
     row.addEventListener('click', function () {
+      if (it.options || addonsFor(it).length) openPicker(it);
+      else quickAdd(it);
+    });
+
+    var add = ui.btn('+', 'add');
+    add.setAttribute('aria-label', T.addAria(it._label));
+    add.addEventListener('click', function () {
       if (it.options) openPicker(it);
       else quickAdd(it);
     });
 
-    li.appendChild(row);
+    wrap.appendChild(row);
+    wrap.appendChild(add);
+    li.appendChild(wrap);
     return li;
   }
 
@@ -136,6 +152,13 @@
       box.appendChild(pp);
     });
     return box;
+  }
+
+  /* سطر صغير تحت الصنف يقول إن ليه إضافات */
+  function addonsHint() {
+    var s = ui.el('span', 'item-addons', T.addons.title);
+    s.setAttribute('aria-hidden', 'true');
+    return s;
   }
 
   function defaultBread(it) {
@@ -294,7 +317,7 @@
       ui.$$('.item', card).forEach(function (row) {
         var it = cart.items[row.getAttribute('data-id')];
         var ok = secOK && (!q || (it && it._search.indexOf(q) !== -1));
-        row.parentNode.classList.toggle('hide', !ok);
+        row.parentNode.parentNode.classList.toggle('hide', !ok);
         if (ok) visible += 1;
       });
 
@@ -357,7 +380,8 @@
     pickItem = it;
     pick = {
       opt: null,
-      bread: it._bread ? breadFor(it) : null
+      bread: it._bread ? breadFor(it) : null,
+      addons: {}
     };
 
     ui.$('#pickTitle').textContent = it._label;
@@ -367,6 +391,10 @@
       box.appendChild(group(T.picker.bread, it._bread.map(function (b) { return { label: b }; }), 'bread', pick.bread));
     }
     if (it.options) box.appendChild(group(T.picker.size, it.options, 'opt', null));
+
+    var extras = addonsFor(it);
+    if (extras.length) box.appendChild(addonGroup(extras));
+
     updateAddButton();
 
     ui.$('#pickAdd').textContent = T.picker.add;
@@ -396,12 +424,99 @@
     return g;
   }
 
+  /* ---------- الإضافات: صف لكل إضافة + عدّاد صغير ---------- */
+  function addonGroup(list) {
+    var g = ui.el('div', 'pick-group pick-addons');
+    var head = ui.el('p', 'pick-label');
+    head.appendChild(ui.el('span', null, T.addons.title));
+    head.appendChild(ui.el('small', 'pick-label-opt', T.addons.optional));
+    g.appendChild(head);
+
+    list.forEach(function (a) {
+      var row = ui.el('div', 'addon-row');
+
+      var txt = ui.el('span', 'addon-txt');
+      txt.appendChild(ui.el('span', 'addon-name', a.name));
+      txt.appendChild(ui.el('em', 'addon-price', '+ ' + a.price + ' ' + C.currency));
+      row.appendChild(txt);
+
+      var step = ui.el('div', 'addon-step');
+      var minus = ui.btn('−', 'addon-btn', function () { bumpAddon(a, -1); });
+      minus.setAttribute('aria-label', T.addons.minus(a.name));
+      minus.setAttribute('data-addon', a.name);
+      minus.setAttribute('data-dir', '-');
+
+      var qty = ui.el('span', 'addon-qty', '0');
+      qty.setAttribute('data-addon', a.name);
+
+      var plus = ui.btn('+', 'addon-btn', function () { bumpAddon(a, 1); });
+      plus.setAttribute('aria-label', T.addons.plus(a.name));
+      plus.setAttribute('data-addon', a.name);
+      plus.setAttribute('data-dir', '+');
+
+      step.appendChild(minus);
+      step.appendChild(qty);
+      step.appendChild(plus);
+      row.appendChild(step);
+      g.appendChild(row);
+    });
+
+    return g;
+  }
+
+  function bumpAddon(a, delta) {
+    var now = (pick.addons[a.name] || 0) + delta;
+    if (now < 0) now = 0;
+    pick.addons[a.name] = now;
+
+    var qtyEl = ui.$('#pickOptions .addon-qty[data-addon="' + a.name + '"]');
+    if (qtyEl) qtyEl.textContent = String(now);
+
+    var minus = ui.$('#pickOptions .addon-btn[data-addon="' + a.name + '"][data-dir="-"]');
+    if (minus) minus.classList.toggle('off', now === 0);
+
+    if (delta > 0 && now === 1) ui.toast(T.addons.added(a.name));
+    if (delta < 0 && now === 0) ui.toast(T.addons.removed(a.name));
+
+    updateAddButton();
+  }
+
+  function addonTotal() {
+    var sum = 0;
+    Object.keys(pick.addons).forEach(function (name) {
+      var qty = pick.addons[name] || 0;
+      if (!qty) return;
+      var it = pickItem;
+      addonsFor(it).forEach(function (a) { if (a.name === name) sum += a.price * qty; });
+    });
+    return sum;
+  }
+
+  function unitPrice() {
+    if (!pickItem) return 0;
+    var base = 0;
+    if (pickItem.options) {
+      pickItem.options.forEach(function (o) { if (o.label === pick.opt) base = o.price; });
+    } else {
+      base = pickItem.price || 0;
+    }
+    return base + addonTotal();
+  }
+
   function updateAddButton() {
     var btn = ui.$('#pickAdd');
     var needSize = pickItem && pickItem.options && !pick.opt;
     var needBread = pickItem && pickItem._bread && !pick.bread;
     btn.disabled = !!(needSize || needBread);
     btn.textContent = needBread ? T.picker.needBread : (needSize ? T.picker.needSize : T.picker.add);
+
+    /* سطر الإجمالي جوه الشيت (بيبان بس لما فيه إضافات) */
+    var sum = ui.$('#pickSum');
+    if (!sum) return;
+    var hasAddons = pickItem && addonsFor(pickItem).length > 0;
+    if (!hasAddons) { sum.hidden = true; sum.textContent = ''; return; }
+    sum.hidden = false;
+    sum.textContent = T.addons.sum(unitPrice(), C.currency);
   }
 
   function closePicker() {
@@ -412,7 +527,15 @@
   function confirmPick() {
     if (!pickItem) return;
     var it = pickItem;
-    var sel = { opt: pick.opt, bread: pick.bread };
+    var addons = [];
+    Object.keys(pick.addons).forEach(function (name) {
+      var qty = pick.addons[name] || 0;
+      if (!qty) return;
+      addonsFor(it).forEach(function (a) {
+        if (a.name === name) addons.push({ name: a.name, price: a.price, qty: qty });
+      });
+    });
+    var sel = { opt: pick.opt, bread: pick.bread, addons: addons };
     closePicker();
     cart.add(it, sel);
     ui.toast(T.toast.added);
