@@ -85,6 +85,7 @@
 .bread-bar{
   display:flex;
   align-items:center;
+  justify-content:center;
   gap:6px;
   margin:8px 0 2px;
   padding:4px 6px;

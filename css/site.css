@@ -1,4 +1,4 @@
-/* css/site.css — اتولدت بـ node tools/bundle.mjs (2026-12-21 22:50 UTC).
+/* css/site.css — اتولدت بـ node tools/bundle.mjs (2026-12-21 23:00 UTC).
    عدّل في css/ و js/ وبعدين شغّل الأمر تاني. متعدّلش الملف ده بإيدك. */
 
 /* ===== css/fonts.css ===== */
@@ -512,6 +512,7 @@ img{max-width:100%}
 .bread-bar{
   display:flex;
   align-items:center;
+  justify-content:center;
   gap:6px;
   margin:8px 0 2px;
   padding:4px 6px;
