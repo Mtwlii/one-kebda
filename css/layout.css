@@ -1,56 +1,71 @@
 /* =========================================================================
-   الهيكل العام — الهيدر، شريط الأقسام، الكروت، قسم المكان، الفوتر.
+   الهيكل العام — الهيدر المضغوط، الشريط العلوي الثابت (بحث + أقسام)،
+   الكروت، قسم المكان، الفوتر، وزرار «الأعلى».
    ========================================================================= */
 
-/* ---------- الهيدر ---------- */
+/* ---------- الهيدر (مضغوط: أول سعر يبان من غير سكرول) ---------- */
 .site-header{
-  padding:16px 16px 6px;
-  text-align:center;
+  padding:10px 12px 2px;
   max-width:var(--page-max);
   margin:0 auto;
 }
-.logo{
-  display:block;
-  width:min(230px,58vw);
-  height:auto;
-  margin:0 auto 2px;
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
 }
+.logo{
+  flex:0 0 auto;
+  width:auto;
+  height:54px;
+  margin:0;
+}
+.brand-txt{flex:1 1 auto; min-width:0; text-align:right}
 .address{
-  margin:2px 0 0;
-  font-size:14.5px;
+  margin:0;
+  font-size:12.5px;
   font-weight:800;
+  line-height:1.3;
   color:#2b2000;
 }
 .badges{
-  display:flex; justify-content:center; flex-wrap:wrap; gap:8px;
-  margin-top:10px;
+  display:flex; align-items:center; justify-content:flex-start;
+  flex-wrap:wrap; gap:5px;
+  margin-top:4px;
 }
 .pill{
-  display:inline-flex; align-items:center; gap:6px;
+  display:inline-flex; align-items:center; gap:5px;
   background:var(--ink); color:#fff;
-  font-size:12.5px; font-weight:800;
-  padding:5px 12px; border-radius:999px;
+  font-size:11px; font-weight:800;
+  padding:2px 8px; border-radius:999px;
+  white-space:nowrap;
 }
 .pill::before{
-  content:''; width:8px; height:8px; border-radius:50%;
+  content:''; width:7px; height:7px; border-radius:50%;
   background:#37D45F;
 }
 .pill.closed::before{background:#FF5A4E}
 .pill-ghost{
   background:#fff; color:var(--ink);
   border:2px solid var(--ink);
+  font-size:10.5px;
+  padding:2px 7px;
 }
 .pill-ghost::before{display:none}
 
 .cta{
-  display:flex; gap:10px; justify-content:center;
-  margin-top:14px;
+  display:flex; gap:8px;
+  margin-top:10px;
 }
-/* السطر اللي بيوضح إن الطلب بيتم من الموقع نفسه */
+.cta .btn{
+  flex:1 1 0;
+  padding:10px 12px;
+  font-size:14.5px;
+}
+/* السطر اللي بيوضح إن الطلب بيتم من الموقع نفسه — بقى تحت أول قسم */
 .order-hint{
-  margin:12px auto 0;
-  max-width:460px;
-  font-size:14px;
+  margin:14px 0 2px;
+  font-size:13.5px;
   font-weight:800;
   line-height:1.45;
   color:#2b2000;
@@ -58,45 +73,119 @@
   border:2px dashed rgba(17,17,17,.45);
   border-radius:12px;
   padding:9px 12px;
+  text-align:center;
 }
 
-/* ---------- شريط الأقسام (ثابت فوق) ---------- */
-.cats{
+@media (min-width:820px){
+  .site-header{padding-top:14px}
+  .logo{height:84px}
+  .address{font-size:15px}
+  .brand-txt{text-align:center}
+  .badges{justify-content:center}
+  .cta{max-width:420px; margin-inline:auto}
+}
+
+/* ---------- الشريط العلوي الثابت: البحث + الأقسام ---------- */
+.toolbar{
   position:sticky; top:0; z-index:30;
-  display:flex; gap:8px;
-  overflow-x:auto; overflow-y:hidden;
-  padding:10px 14px;
-  margin-top:10px;
+  margin-top:8px;
+  padding-top:8px;
   background:var(--yellow);
   border-top:2.5px solid var(--ink);
   border-bottom:2.5px solid var(--ink);
+}
+.search{
+  display:flex; align-items:center; gap:8px;
+  margin:0 auto 8px;
+  max-width:560px;
+  padding:0 12px;
+  height:42px;
+  background:#fff;
+  border:2.5px solid var(--ink);
+  border-radius:999px;
+}
+.search-ico{font-size:13px; opacity:.7; line-height:1}
+.search-input{
+  flex:1 1 auto; min-width:0;
+  border:0; outline:0; background:none;
+  font-family:inherit; font-size:15px; font-weight:700;
+  color:var(--ink);
+  padding:0;
+}
+.search-input::placeholder{color:#8a8a8a; font-weight:700}
+.search-input::-webkit-search-cancel-button,
+.search-input::-webkit-search-decoration{-webkit-appearance:none; display:none}
+.search-clear{
+  flex:0 0 auto;
+  width:26px; height:26px;
+  display:grid; place-items:center;
+  border:0; border-radius:50%;
+  background:#ececec; color:#333;
+  font-size:12px; font-weight:900;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.cats{
+  display:flex; gap:7px;
+  max-width:var(--page-max-wide);
+  margin-inline:auto;
+  overflow-x:auto; overflow-y:hidden;
+  padding:0 12px 9px;
   scrollbar-width:none;
   -webkit-overflow-scrolling:touch;
 }
 .cats::-webkit-scrollbar{display:none}
+/* تلويح خفيف على الحرف إن فيه شيبس لسه مستخبية */
+@media (max-width:819px){
+  .cats{
+    -webkit-mask-image:linear-gradient(to left, #000 82%, rgba(0,0,0,.15));
+    mask-image:linear-gradient(to left, #000 82%, rgba(0,0,0,.15));
+  }
+}
 .chip{
   flex:0 0 auto;
   background:#fff; color:var(--ink);
   border:2.5px solid var(--ink);
   border-radius:999px;
-  padding:7px 14px;
-  font-size:13.5px; font-weight:800;
-  text-decoration:none;
+  padding:6px 13px;
+  font-family:inherit;
+  font-size:13px; font-weight:800;
   white-space:nowrap;
+  cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
 .chip.on{background:var(--red); color:#fff}
+.chip-all{border-style:dashed}
+.chip-all.on{border-style:solid}
+.filter-info{
+  margin:0 14px 8px;
+  font-size:11.5px;
+  font-weight:800;
+  color:#6b5b00;
+}
 
 /* ---------- الكروت (كل قسم منيو) ---------- */
 #menu{
   max-width:var(--page-max);
   margin:0 auto;
-  padding:26px 14px 4px;
+  padding:20px 14px 4px;
   display:grid;
-  gap:30px;
+  gap:28px;
+  scroll-margin-top:132px;
 }
+/* على الشاشة الكبيرة: أعمدة متلاصقة (مفيش فراغات تحت الكروت القصيرة) */
 @media (min-width:820px){
-  #menu{grid-template-columns:1fr 1fr; align-items:start; max-width:var(--page-max-wide)}
+  #menu{
+    display:block;
+    max-width:var(--page-max-wide);
+    column-count:2;
+    column-gap:26px;
+  }
+  .card{margin-bottom:26px; break-inside:avoid; -webkit-column-break-inside:avoid}
+  .menu-empty{column-span:all}
+}
+@media (min-width:1280px){
+  #menu{column-count:3; max-width:1180px}
 }
 
 .card{
@@ -106,7 +195,7 @@
   border-radius:var(--radius);
   padding:26px 14px 10px;
   box-shadow:var(--shadow);
-  scroll-margin-top:64px; /* عشان عنوان القسم ميتخبّاش تحت شريط الأقسام */
+  scroll-margin-top:132px;
 }
 .sec-head{
   position:absolute;
@@ -134,6 +223,42 @@
   font-size:12.5px;
   font-weight:800;
 }
+
+/* ---------- حالة فاضية (مفيش نتيجة بحث) ---------- */
+.menu-empty{
+  grid-column:1/-1;
+  text-align:center;
+  padding:34px 18px;
+  background:#fff;
+  border:2.5px dashed var(--ink);
+  border-radius:var(--radius);
+  font-size:14.5px;
+  font-weight:800;
+  color:#444;
+}
+.menu-empty .big{display:block; font-size:32px; margin-bottom:8px}
+.menu-empty strong{font-size:15px; font-weight:900}
+.menu-empty p{margin:6px 0 0; font-size:13px; font-weight:700; color:#666}
+
+/* ---------- زرار «الأعلى» ---------- */
+.to-top{
+  position:fixed;
+  inset-inline-start:14px;
+  bottom:calc(96px + env(safe-area-inset-bottom));
+  z-index:40;
+  width:44px; height:44px;
+  display:none;
+  place-items:center;
+  border:2.5px solid var(--ink);
+  border-radius:50%;
+  background:#fff; color:var(--ink);
+  font-size:18px; font-weight:900; line-height:1;
+  box-shadow:0 3px 0 rgba(0,0,0,.25);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.to-top.show{display:grid}
+.to-top:active{transform:translateY(2px); box-shadow:none}
 
 /* ---------- قسم المكان و المواعيد ---------- */
 .info{
