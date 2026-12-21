@@ -1,4 +1,4 @@
-/* js/site.js — اتولدت بـ node tools/bundle.mjs (2026-12-21 23:48 UTC).
+/* js/site.js — اتولدت بـ node tools/bundle.mjs (2026-12-21 23:51 UTC).
    عدّل في css/ و js/ وبعدين شغّل الأمر تاني. متعدّلش الملف ده بإيدك. */
 
 /* ===== js/arabic.js ===== */
@@ -1709,12 +1709,17 @@
     var empty = ui.$('#menuEmpty');
     if (empty) empty.hidden = shown > 0;
 
+    var filtering = !!q || activeCount > 0;
+
     var info = ui.$('#filterInfo');
     if (info) {
-      var filtering = !!q || activeCount > 0;
       info.hidden = !filtering;
       if (filtering) info.textContent = T.search.count(shown, total);
     }
+
+    /* وقت البحث/الفلتر شريط «مميزة» بيختفي عشان ميزحمش النتيجة */
+    var feat = ui.$('#featured');
+    if (feat) feat.hidden = filtering || !feat.querySelector('.feat-card');
 
     ui.$$('#cats .chip').forEach(function (c) {
       var id = c.getAttribute('data-sec');
@@ -2093,7 +2098,7 @@
     box.appendChild(total);
 
     var note = cart.payNote(state.mode, state.area);
-    if (note) box.appendChild(ui.el('div', 'pay-note', note));
+    if (note && cart.count()) box.appendChild(ui.el('div', 'pay-note', note));
   }
 
   function row(label, value) {
