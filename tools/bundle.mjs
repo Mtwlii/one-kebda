@@ -19,7 +19,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const CSS = ['fonts', 'theme', 'layout', 'menu', 'sheet', 'forms', 'picker', 'memory'];
 const JS = [
-  'arabic', 'config', 'strings', 'menu', 'state', 'cart', 'customer', 'last-order',
+  'arabic', 'config', 'settings', 'strings', 'menu', 'featured', 'addons', 'state', 'cart', 'customer', 'last-order',
   'whatsapp', 'validate',
   'ui/kit', 'ui/status', 'ui/menu', 'ui/cart', 'ui/checkout', 'ui/memory',
   'analytics', 'app'
