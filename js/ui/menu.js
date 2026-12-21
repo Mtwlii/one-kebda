@@ -16,7 +16,23 @@
   var pick = { opt: null, bread: null };
 
   var filters = {};   /* قسم مفعّل: filters['pasta-red'] = true */
-  var breadPick = {}; /* قسم → العيش اللي الإضافة الجاية بيه */
+
+  /* العيش المختار محفوظ على جهاز العميل (نفس تخزين السلة) */
+  var BREAD_KEY = C.storageKey + '.bread';
+  var breadPick = loadBread(); /* قسم → العيش اللي الإضافة الجاية بيه */
+
+  function loadBread() {
+    try {
+      var raw = localStorage.getItem(BREAD_KEY);
+      if (!raw) return {};
+      var o = JSON.parse(raw);
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    } catch (e) { return {}; }
+  }
+
+  function saveBread() {
+    try { localStorage.setItem(BREAD_KEY, JSON.stringify(breadPick)); } catch (e) {}
+  }
   var query = '';     /* نص البحث زي ما العميل كتبه */
   var total = 0;      /* عدد الأصناف كلها */
   var bound = false;
@@ -162,6 +178,7 @@
       btn.setAttribute('aria-label', T.bread.pickAria(b));
       btn.addEventListener('click', function () {
         breadPick[sec.id] = b;
+        saveBread();
         ui.$$('.bread-opt', bar).forEach(function (x) { x.classList.toggle('on', x === btn); });
         ui.toast(T.bread.pickNote(b));
       });
