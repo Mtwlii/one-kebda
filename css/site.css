@@ -605,13 +605,16 @@ img{max-width:100%}
   padding:5px 10px;
 }
 @media (min-width:820px){
+  /* صف واحد بس: كل الكروت بعرض متساوي، ولو زادوا عن الشاشة بيسحبوا أفقي */
   .feat-strip{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
-    overflow:visible;
-    scroll-snap-type:none;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
   }
-  .feat-card{flex:none}
+  .feat-card{
+    flex:1 0 170px;
+    scroll-snap-align:start;
+  }
 }
 
 /* ===== css/sheet.css ===== */
