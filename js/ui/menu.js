@@ -79,6 +79,8 @@
     var firstCard = main.querySelector('.card');
     if (hint && firstCard) firstCard.appendChild(hint);
 
+    renderFeatured();
+
     if (!bound) { bindSearch(); bound = true; }
     apply();
   }
@@ -151,6 +153,70 @@
 
   function vibrate() {
     if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  }
+
+  /* ---------- شريط «مميزة» ---------- */
+  function featuredItems() {
+    var out = [];
+    (K.featured || []).forEach(function (ref) {
+      var sec = null;
+      K.menu.forEach(function (x) { if (x.id === ref.sec) sec = x; });
+      if (!sec) return;
+      var it = null;
+      sec.items.forEach(function (x) { if (x.name === ref.item) it = x; });
+      if (it) out.push(it);
+    });
+    return out;
+  }
+
+  function renderFeatured() {
+    var box = ui.$('#featured');
+    if (!box) return;
+    box.innerHTML = '';
+    var list = featuredItems();
+
+    if (!list.length) { box.hidden = true; return; }
+
+    var head = ui.el('div', 'feat-head');
+    head.appendChild(ui.el('h2', 'feat-title', T.featured.title));
+    box.appendChild(head);
+
+    var strip = ui.el('div', 'feat-strip');
+    list.forEach(function (it) { strip.appendChild(featCard(it)); });
+    box.appendChild(strip);
+    box.hidden = false;
+  }
+
+  function featCard(it) {
+    var card = ui.el('button', 'feat-card');
+    card.type = 'button';
+    card.setAttribute('aria-label', T.featured.addAria(it._label));
+
+    card.appendChild(ui.el('span', 'feat-sec', it._secShort));
+    card.appendChild(ui.el('span', 'feat-name', it._label));
+
+    var prices = ui.el('span', 'feat-prices');
+    if (it.options) {
+      it.options.forEach(function (o, i) {
+        if (i) prices.appendChild(ui.el('span', 'pp-sep', '·'));
+        var pp = ui.el('span', 'pp');
+        pp.appendChild(ui.el('span', 'pp-label', o.label));
+        var v = ui.el('b', 'pp-val', String(o.price));
+        v.setAttribute('dir', 'ltr');
+        pp.appendChild(v);
+      });
+    } else {
+      var p1 = ui.el('b', 'pp-val', String(it.price));
+      p1.setAttribute('dir', 'ltr');
+      prices.appendChild(p1);
+    }
+    card.appendChild(prices);
+
+    var add = ui.el('span', 'feat-add', T.featured.add + ' +');
+    card.appendChild(add);
+
+    card.addEventListener('click', function () { quickAdd(it); });
+    return card;
   }
 
   /* ---------- العيش لكل قسم ---------- */
