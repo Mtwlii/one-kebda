@@ -146,6 +146,15 @@
         <p class="err-msg"></p>
       </div>
 
+      <div class="branch-card" id="branchCard" hidden></div>
+
+      <div class="field" id="w-area">
+        <label id="labelArea" for="fArea"></label>
+        <select id="fArea" name="area"></select>
+        <p class="area-note" id="areaNote" hidden></p>
+        <p class="err-msg"></p>
+      </div>
+
       <div class="field" id="w-address">
         <label id="labelAddress" for="fAddress"></label>
         <textarea id="fAddress" name="address" rows="2" enterkeyhint="next"></textarea>
@@ -174,6 +183,7 @@
       <div class="done-ico">✓</div>
       <h3 id="doneTitle"></h3>
       <p id="doneBody"></p>
+      <div class="branch-card" id="doneBranch" hidden></div>
       <button class="btn btn-wa btn-block" id="reopenWa" type="button"></button>
       <button class="btn btn-ghost btn-block" id="newOrder" type="button"></button>
     </div>
@@ -185,6 +195,7 @@
   <div class="sheet-handle"></div>
   <h3 id="pickTitle" class="pick-title"></h3>
   <div id="pickOptions" class="pick-options"></div>
+  <p class="pick-sum" id="pickSum" hidden></p>
   <button class="btn btn-red btn-block" id="pickAdd" type="button" disabled></button>
 </section>
 
