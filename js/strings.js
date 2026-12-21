@@ -42,6 +42,13 @@
     /* ---------- سطر الصنف ---------- */
     addAria: function (name) { return 'أضف ' + name; },
 
+    /* ---------- شريط «مميزة» ---------- */
+    featured: {
+      title: 'مميزة',
+      add: 'أضف',
+      addAria: function (name) { return 'أضف ' + name + ' للسلة'; }
+    },
+
     /* ---------- البحث والفلترة ---------- */
     search: {
       placeholder: 'دوّر على صنف…',
