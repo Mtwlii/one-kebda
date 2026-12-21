@@ -1,4 +1,4 @@
-/* js/site.js — اتولدت بـ node tools/bundle.mjs (2026-12-21 22:38 UTC).
+/* js/site.js — اتولدت بـ node tools/bundle.mjs (2026-12-21 22:50 UTC).
    عدّل في css/ و js/ وبعدين شغّل الأمر تاني. متعدّلش الملف ده بإيدك. */
 
 /* ===== js/arabic.js ===== */
@@ -152,6 +152,9 @@
     /* ---------- العيش ---------- */
     bread: {
       defaultNote: function (b) { return 'العيش: ' + b + ' · بيتغيّر من السلة'; },
+      pickLabel: 'العيش:',
+      pickAria: function (b) { return 'الإضافة الجاية بعيش ' + b; },
+      pickNote: function (b) { return 'الإضافة الجاية بعيش ' + b + ' ✓'; },
       sectionNote: function (b) { return 'الافتراضي ' + b + ' — بيتغيّر من السلة'; },
       toggle: function (b) { return 'العيش: ' + b; },
       changed: function (b) { return 'العيش بقى ' + b + ' ✓'; },
@@ -1137,6 +1140,7 @@
   var pick = { opt: null, bread: null };
 
   var filters = {};   /* قسم مفعّل: filters['pasta-red'] = true */
+  var breadPick = {}; /* قسم → العيش اللي الإضافة الجاية بيه */
   var query = '';     /* نص البحث زي ما العميل كتبه */
   var total = 0;      /* عدد الأصناف كلها */
   var bound = false;
@@ -1165,6 +1169,7 @@
       var note = sec.note || '';
       if (sec.bread) note = (note ? note + ' · ' : '') + T.bread.sectionNote(defaultBread({ _bread: sec.bread }));
       if (note) card.appendChild(ui.el('p', 'sec-note', note));
+      if (sec.bread) card.appendChild(breadBar(sec));
 
       var list = ui.el('ul', 'items');
       sec.items.forEach(function (it) {
@@ -1246,7 +1251,7 @@
 
   function quickAdd(it) {
     var sel = {};
-    if (it._bread) sel.bread = defaultBread(it);
+    if (it._bread) sel.bread = breadFor(it);
     cart.add(it, sel);
     ui.toast(T.toast.added);
     vibrate();
@@ -1254,6 +1259,40 @@
 
   function vibrate() {
     if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  }
+
+  /* ---------- العيش لكل قسم ---------- */
+  function sectionOf(it) { return K.menu[it._section] || null; }
+
+  /* العيش اللي الإضافة الجاية بيه في القسم ده */
+  function pickedBread(sec) {
+    var picked = breadPick[sec.id];
+    return (picked && sec.bread.indexOf(picked) !== -1) ? picked : defaultBread({ _bread: sec.bread });
+  }
+
+  function breadFor(it) {
+    var sec = sectionOf(it);
+    return (sec && sec.bread) ? pickedBread(sec) : null;
+  }
+
+  /* شريط صغير في أول القسم: الإضافة الجاية بعيش إيه */
+  function breadBar(sec) {
+    var bar = ui.el('div', 'bread-bar');
+    bar.appendChild(ui.el('span', 'bread-bar-label', T.bread.pickLabel));
+
+    sec.bread.forEach(function (b) {
+      var on = pickedBread(sec) === b;
+      var btn = ui.btn(b, 'bread-opt' + (on ? ' on' : ''));
+      btn.setAttribute('aria-label', T.bread.pickAria(b));
+      btn.addEventListener('click', function () {
+        breadPick[sec.id] = b;
+        ui.$$('.bread-opt', bar).forEach(function (x) { x.classList.toggle('on', x === btn); });
+        ui.toast(T.bread.pickNote(b));
+      });
+      bar.appendChild(btn);
+    });
+
+    return bar;
   }
 
   /* ---------- البحث ---------- */
@@ -1359,7 +1398,7 @@
     pickItem = it;
     pick = {
       opt: null,
-      bread: it._bread ? defaultBread(it) : null
+      bread: it._bread ? breadFor(it) : null
     };
 
     ui.$('#pickTitle').textContent = it._label;

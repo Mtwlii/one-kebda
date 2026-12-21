@@ -56,6 +56,9 @@
     /* ---------- العيش ---------- */
     bread: {
       defaultNote: function (b) { return 'العيش: ' + b + ' · بيتغيّر من السلة'; },
+      pickLabel: 'العيش:',
+      pickAria: function (b) { return 'الإضافة الجاية بعيش ' + b; },
+      pickNote: function (b) { return 'الإضافة الجاية بعيش ' + b + ' ✓'; },
       sectionNote: function (b) { return 'الافتراضي ' + b + ' — بيتغيّر من السلة'; },
       toggle: function (b) { return 'العيش: ' + b; },
       changed: function (b) { return 'العيش بقى ' + b + ' ✓'; },
