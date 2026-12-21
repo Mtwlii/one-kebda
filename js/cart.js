@@ -1,5 +1,5 @@
 /* =========================================================================
-   السلة — البيانات بس: الإضافة، الكمية، الحذف، الإجمالي، العيش،
+   السلة — البيانات بس: الإضافة، الكمية، الحذف، الإجمالي، العيش، الإضافات،
    والحفظ في المتصفح.
    مفيش أي كلام بيتكتب هنا؛ النصوص في strings.js، والرسالة في whatsapp.js.
    ========================================================================= */
@@ -76,9 +76,32 @@
     listeners.forEach(function (fn) { fn(); });
   }
 
+  /* ---------- الإضافات على السطر ----------
+     شكلها: [{ name: 'مخلل', price: 5, qty: 2 }]
+     سعرها بيتجمع في سعر الوحدة، فإجمالي السطر = سعر الوحدة × الكمية. */
+  function cleanAddons(list) {
+    var out = [];
+    (list || []).forEach(function (a) {
+      if (!a || !a.name || typeof a.price !== 'number') return;
+      var qty = Math.floor(Number(a.qty) || 0);
+      if (qty <= 0) return;
+      out.push({ name: a.name, price: a.price, qty: qty });
+    });
+    out.sort(function (x, y) { return x.name < y.name ? -1 : (x.name > y.name ? 1 : 0); });
+    return out;
+  }
+
+  function addonSum(list) {
+    return (list || []).reduce(function (n, a) { return n + a.price * a.qty; }, 0);
+  }
+
+  function addonKey(list) {
+    return (list || []).map(function (a) { return a.name + 'x' + a.qty; }).join(',');
+  }
+
   /* ---------- المفتاح: نفس الصنف + نفس الاختيارات = نفس السطر ---------- */
-  function keyOf(itemId, opt, bread) {
-    return itemId + '|' + (opt || '') + '|' + (bread || '');
+  function keyOf(itemId, opt, bread, addons) {
+    return itemId + '|' + (opt || '') + '|' + (bread || '') + '|' + addonKey(addons);
   }
 
   function findLine(key) {
@@ -90,11 +113,13 @@
   /* ---------- عمليات السلة ---------- */
   function add(it, sel) {
     sel = sel || {};
-    var price = it.price;
+    var base = it.price;
     if (sel.opt && it.options) {
-      it.options.forEach(function (o) { if (o.label === sel.opt) price = o.price; });
+      it.options.forEach(function (o) { if (o.label === sel.opt) base = o.price; });
     }
-    var key = keyOf(it._id, sel.opt, sel.bread);
+    var addons = cleanAddons(sel.addons);
+    var price = base + addonSum(addons);
+    var key = keyOf(it._id, sel.opt, sel.bread, addons);
     var found = findLine(key);
 
     if (found) {
@@ -107,6 +132,8 @@
         name: it.name,
         opt: sel.opt || null,
         bread: sel.bread || null,
+        addons: addons,
+        base: base,
         price: price,
         qty: 1
       });
@@ -140,12 +167,12 @@
     return (it && it._bread) ? it._bread.slice() : [];
   }
 
-  /* بيغيّر عيش سطر واحد. لو فيه سطر تاني بنفس الصنف والاختيارات بنفس العيش
-     الجديد، السطرين بيتجمعوا في سطر واحد. */
+  /* بيغيّر عيش سطر واحد. لو فيه سطر تاني بنفس الصنف والاختيارات والإضافات
+     بنفس العيش الجديد، السطرين بيتجمعوا في سطر واحد. */
   function applyBread(key, bread) {
     var line = findLine(key);
     if (!line || !line.bread || line.bread === bread) return null;
-    var newKey = keyOf(line.id, line.opt, bread);
+    var newKey = keyOf(line.id, line.opt, bread, line.addons);
     var twin = findLine(newKey);
     line.bread = bread;
     line.key = newKey;
@@ -182,6 +209,24 @@
     return changed;
   }
 
+  /* ---------- المنطقة والتوصيل ---------- */
+  function areas() {
+    return (K.settings && K.settings.delivery && K.settings.delivery.areas) || [];
+  }
+
+  function area(areaId) {
+    var out = null;
+    areas().forEach(function (a) { if (a.id === areaId) out = a; });
+    return out;
+  }
+
+  function fee(mode, areaId) {
+    if (!C.delivery.enabled || mode !== 'delivery') return 0;
+    var a = area(areaId);
+    if (a && typeof a.fee === 'number') return Number(a.fee) || 0;
+    return Number(C.delivery.fee) || 0;
+  }
+
   /* ---------- الأرقام ---------- */
   function count() {
     return lines.reduce(function (n, l) { return n + l.qty; }, 0);
@@ -191,29 +236,29 @@
     return lines.reduce(function (n, l) { return n + l.price * l.qty; }, 0);
   }
 
-  function fee(mode) {
-    if (!C.delivery.enabled || mode !== 'delivery') return 0;
-    return Number(C.delivery.fee) || 0;
-  }
-
-  function totals(mode) {
+  function totals(mode, areaId) {
     var sub = subtotal();
-    var f = fee(mode);
+    var f = fee(mode, areaId);
     return { sub: sub, fee: f, total: sub + f };
   }
 
   /* السطر اللي بيظهر تحت الإجمالي (مش شامل التوصيل) */
-  function payNote(mode) {
+  function payNote(mode, areaId) {
     if (!C.delivery.enabled || mode !== 'delivery') return '';
-    if ((Number(C.delivery.fee) || 0) > 0) return '';
+    if (fee(mode, areaId) > 0) return '';
     return C.delivery.note || '';
   }
 
   /* ---------- وصف السطر ---------- */
+  function addonLabel(a) {
+    return a.qty > 1 ? a.name + ' ×' + a.qty : a.name;
+  }
+
   function extras(line) {
     var out = [];
     if (line.opt) out.push(line.opt);
     if (line.bread) out.push(line.bread);
+    (line.addons || []).forEach(function (a) { out.push(addonLabel(a)); });
     return out;
   }
 
@@ -223,13 +268,13 @@
     return it ? it._secShort : '';
   }
 
-  /* اللي بيظهر في السلة: كبدة بالردة - وسط 100 جرام · فينو */
+  /* اللي بيظهر في السلة: كبدة بالردة - وسط 100 جرام · فينو · مخلل */
   function label(line) {
     var ex = extras(line);
     return line.name + (ex.length ? ' - ' + ex.join(' · ') : '');
   }
 
-  /* اللي بيتبعت في واتساب: كبدة بالردة (وسط 100 جرام · فينو) */
+  /* اللي بيتبعت في واتساب: كبدة بالردة (وسط 100 جرام · فينو · مخلل) */
   function waLabel(line) {
     var ex = extras(line);
     return line.name + (ex.length ? ' (' + ex.join(' · ') + ')' : '');
@@ -259,9 +304,13 @@
     subtotal: subtotal,
     totals: totals,
     payNote: payNote,
+    fee: fee,
+    area: area,
+    areas: areas,
     label: label,
     waLabel: waLabel,
     secLabel: secLabel,
+    addonLabel: addonLabel,
     breadOptions: breadOptions,
     setBread: setBread,
     toggleBread: toggleBread,

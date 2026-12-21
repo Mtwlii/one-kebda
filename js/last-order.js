@@ -29,6 +29,9 @@
         name: l.name,
         opt: l.opt,
         bread: l.bread,
+        addons: (l.addons || []).map(function (a) {
+          return { name: a.name, price: a.price, qty: a.qty };
+        }),
         price: l.price,
         qty: l.qty
       };
@@ -36,7 +39,7 @@
     if (!lines.length) return;
     var snapshot = {
       lines: lines,
-      total: cart.totals(K.state.mode).total,
+      total: cart.totals(K.state.mode, K.state.area).total,
       count: cart.count(),
       at: Date.now()
     };
@@ -57,7 +60,7 @@
       var item = cart.item(line.id);
       if (!item) return; /* الصنف اتشال من المنيو */
       for (var i = 0; i < (line.qty || 1); i++) {
-        cart.add(item, { opt: line.opt, bread: line.bread });
+        cart.add(item, { opt: line.opt, bread: line.bread, addons: line.addons });
         restored += 1;
       }
     });

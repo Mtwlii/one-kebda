@@ -1,4 +1,4 @@
-/* js/site.js — اتولدت بـ node tools/bundle.mjs (2026-12-21 23:02 UTC).
+/* js/site.js — اتولدت بـ node tools/bundle.mjs (2026-12-21 23:45 UTC).
    عدّل في css/ و js/ وبعدين شغّل الأمر تاني. متعدّلش الملف ده بإيدك. */
 
 /* ===== js/arabic.js ===== */
@@ -93,11 +93,56 @@
 
 })(window.KEBDA = window.KEBDA || {});
 
+/* ===== js/settings.js ===== */
+/* =========================================================================
+   إعدادات التوصيل — المناطق، رسوم كل منطقة، ووقت التوصيل.
+
+   ⚠️ القيم اللي تحت مؤقتة (placeholders) لحد ما تتبعت الأرقام الحقيقية:
+     • أسماء المناطق اللي المطعم بيوصّل لها
+     • رسوم التوصيل لكل منطقة  (fee)
+     • وقت التوصيل التقريبي لكل منطقة  (eta)
+   كل حاجة هنا بتتعدل من الملف ده وبس — مفيش منطقة ولا سعر ولا وقت مكتوب
+   في الكود.
+
+   شكل المنطقة:
+     { id: 'mit-ghamr', name: 'ميت غمر', fee: 10, eta: '٣٠–٤٥ دقيقة' }
+
+   • id    : إنجليزي بدون مسافات، ثابت (بيتخزن في متصفح العميل)
+   • name  : الاسم اللي العميل بيشوفه في القائمة
+   • fee   : رسوم التوصيل بالجنيه. 0 = مفيش رسوم بتتضاف على الإجمالي
+   • eta   : وقت التوصيل التقريبي (سيبه فاضي '' لو مش عايزه يظهر)
+
+   لو areas فاضية: شاشة التوصيل بتطلب العنوان التفصيلي بس، والرسوم بترجع
+   لـ config.delivery.fee.
+   ========================================================================= */
+
+(function (K) {
+  'use strict';
+
+  K.settings = {
+
+    delivery: {
+      areas: [
+        /* مؤقت: «ميت غمر» هي المنطقة المؤكدة (من عنوان المطعم). باقي المناطق
+           وأسعارها وأوقاتها محتاجة أرقام من صاحب المطعم. */
+        { id: 'mit-ghamr', name: 'ميت غمر', fee: 0, eta: '' }
+
+        /* مثال لمنطقة تانية — شيل علامة التعليق وحُط بياناتها الحقيقية:
+        , { id: 'mit-ghamr-out', name: 'خارج ميت غمر', fee: 15, eta: '٤٥–٦٠ دقيقة' }
+        */
+      ]
+    }
+
+  };
+
+})(window.KEBDA = window.KEBDA || {});
+
 /* ===== js/strings.js ===== */
 /* =========================================================================
    كل الكلام اللي العميل بيقراه على الموقع. عدّل النص من هنا وبس.
 
    كل عنصر من المنيو في menu.js. كل رقم/عنوان/موعد في config.js.
+   مناطق التوصيل وأسعارها في settings.js.
    ========================================================================= */
 
 (function (K) {
@@ -135,8 +180,17 @@
       return '© ' + new Date().getFullYear() + ' Eng Metwaly Mohamed';
     },
 
+    /* ---------- عدد الأصناف (جمع عربي صح) ---------- */
+    items: function (n) {
+      if (n === 1) return 'صنف واحد';
+      if (n === 2) return 'صنفين';
+      if (n >= 3 && n <= 10) return n + ' أصناف';
+      return n + ' صنف';
+    },
+
     /* ---------- سطر الصنف ---------- */
     addAria: function (name) { return 'أضف ' + name; },
+    openAria: function (name) { return 'افتح ' + name + ' — اختار الحجم أو الإضافات'; },
 
     /* ---------- شريط «مميزة» ---------- */
     featured: {
@@ -168,12 +222,21 @@
       aria: function (b) { return 'غيّر العيش — دلوقتي ' + b; }
     },
 
+    /* ---------- الإضافات جوه شيت الصنف ---------- */
+    addons: {
+      title: 'اضافات',
+      optional: '(اختياري)',
+      minus: function (name) { return 'قلّل ' + name; },
+      plus: function (name) { return 'زوّد ' + name; },
+      sum: function (total, cur) { return 'الإجمالي: ' + total + ' ' + cur; },
+      added: function (name) { return 'اتضافت: ' + name + ' ✓'; },
+      removed: function (name) { return 'اتشالت: ' + name; }
+    },
+
     /* ---------- شريط السلة ---------- */
     cartBar: {
       show: 'عرض السلة',
-      empty: 'السلة فاضية',
-      one: 'صنف واحد',
-      many: function (n) { return n + ' أصناف'; }
+      empty: 'السلة فاضية'
     },
 
     /* ---------- شيت السلة ---------- */
@@ -186,6 +249,7 @@
       subtotal: 'المجموع',
       fee: 'التوصيل',
       total: 'الإجمالي',
+      addons: 'إضافات:',
       toCheckout: 'متابعة الطلب',
       remove: 'حذف',
       decrease: 'تقليل',
@@ -201,6 +265,24 @@
       needSize: 'اختار الحجم الأول'
     },
 
+    /* ---------- المنطقة والتوصيل ---------- */
+    area: {
+      label: 'المنطقة',
+      ph: 'اختار المنطقة',
+      note: function (parts) { return parts.join(' · '); },
+      eta: function (v) { return 'وقت التوصيل التقريبي: ' + v; },
+      fee: function (v, cur) { return 'رسوم التوصيل: ' + v + ' ' + cur; },
+      free: 'التوصيل مجاني'
+    },
+
+    /* ---------- استلام من الفرع ---------- */
+    branch: {
+      title: 'استلام من الفرع',
+      map: 'افتح موقع الفرع على الخريطة',
+      hours: function (v) { return 'المواعيد: ' + v; },
+      phones: function (v) { return 'الأرقام: ' + v; }
+    },
+
     /* ---------- فورم الطلب ---------- */
     form: {
       title: 'بيانات الطلب',
@@ -213,20 +295,20 @@
       delivery: 'توصيل',
       pickup: 'استلام من الفرع',
       address: 'العنوان',
+      addressDetail: 'العنوان التفصيلي',
       addressOptional: 'العنوان (اختياري – لو حابب تدلنا)',
       addressPh: 'الشارع، رقم العمارة، الدور، علامة مميزة',
       notes: 'ملاحظات',
       notesOptional: '(اختياري)',
       notesPh: 'مثلاً: من غير شطة، الساندوتشات سخنة...',
-      send: 'إرسال الطلب على واتساب',
-      itemsOne: '1 صنف',
-      itemsMany: function (n) { return n + ' صنف'; }
+      send: 'إرسال الطلب على واتساب'
     },
 
     /* ---------- رسايل الخطأ ---------- */
     errors: {
       name: 'اكتب اسمك عشان نعرف ننادي عليك',
       phone: 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015',
+      area: 'اختار المنطقة اللي نوصّل لها الأول',
       address: 'اكتب العنوان بالتفصيل عشان الطلب يوصلك',
       emptyCart: 'السلة فاضية'
     },
@@ -236,7 +318,7 @@
     /* ---------- ذاكرة العميل (اطلب نفس الطلب / مسح بياناتي) ---------- */
     memory: {
       repeat: 'اطلب نفس الطلب',
-      repeatSub: function (n, total, cur) { return n + ' أصناف · ' + total + ' ' + cur; },
+      repeatSub: function (n, total, cur) { return K.text.items(n) + ' · ' + total + ' ' + cur; },
       clear: 'مسح بياناتي',
       cleared: 'تم مسح بياناتك من الجهاز'
     },
@@ -257,6 +339,9 @@
       line: function (n, label, qty, sum, cur) {
         return n + '. ' + label + ' × ' + qty + ' = ' + sum + ' ' + cur;
       },
+      addon: function (name, qty, sum, cur) {
+        return '   ↳ ' + name + (qty > 1 ? ' × ' + qty : '') + ' = ' + sum + ' ' + cur;
+      },
       total: function (total, cur) { return '*الإجمالي: ' + total + ' ' + cur + '*'; },
       warn: '⚠️ ',
       modeLabel: '*طريقة الاستلام:* ',
@@ -264,6 +349,7 @@
       modePickup: 'استلام من الفرع',
       name: '*الاسم:* ',
       phone: '*الموبايل:* ',
+      area: '*المنطقة:* ',
       address: '*العنوان:* ',
       notes: '*ملاحظات:* ',
       stamp: function (d) {
@@ -295,6 +381,12 @@
      { name: 'كفتة', options: [ { label:'وسط 100 جرام', price:75 },
                                 { label:'كبير 200 جرام', price:140 } ] }  // سعرين
 
+   الاقتراحات جوه شيت الصنف (اختياري):
+     { id: 'sandwiches', ..., addons: ['مخلل', 'طحينة'], items: [ ... ] }
+   الأسماء دي بتتشاور من قسم «اضافات» (اللي عليه addonsSource: true) وبتاخد
+   سعره من هناك — مش سعر تاني. صنف معيّن يقدر يغيّرها أو يشيلها:
+     { name: 'بطاطس', price: 15, addons: [] }
+
    ملاحظة: أسماء الأقسام والأسعار منقولة زي ما هي في المنيو المطبوع.
    الصنف اللي ليه أكتر من سعر بيظهر في سطر المنيو بلافتة واضحة لكل سعر
    («وسط 100 جرام 50 · كبير 200 جرام 100») بنفس أسماء الأوبشنز اللي في الشيت.
@@ -311,6 +403,7 @@
       short: 'ساندوتش',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
       note: 'فينو و بلدي',
       bread: ['فينو', 'بلدي'],
+      addons: ['ويسكي حلال', 'مخلل', 'طحينة'],
       items: [
         { name: 'كبدة اسكندراني', price: 30 },
         { name: 'سجق اسكندراني', price: 30 },
@@ -332,6 +425,7 @@
       id: 'hawawshi',
       title: 'الحواوشي',
       short: 'حواوشي',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      addons: ['مخلل', 'طحينة'],
       items: [
         { name: 'حواوشي لحمة', price: 50 },
         { name: 'حواوشي لحمة موزريلا', price: 60 },
@@ -343,8 +437,8 @@
 
     {
       id: 'half-box',
-      title: 'بوكس النص ½',
-      short: 'بوكس نص',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      title: 'نص بوكس',
+      short: 'نص بوكس',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
       items: [
         { name: 'بوكس النص', price: 100, desc: '٥ نص كبدة اسكندراني + بطاطس' }
       ]
@@ -352,7 +446,7 @@
 
     {
       id: 'orders',
-      title: 'الطلبات',
+      title: 'أطباق',
       short: 'طبق',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
       items: [
         { name: 'كبدة اسكندراني', options: [ { label: 'وسط 100 جرام', price: 50 }, { label: 'كبير 200 جرام', price: 100 } ] },
@@ -369,6 +463,7 @@
       id: 'boxes',
       title: 'بوكسات',
       short: 'بوكس',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      addons: ['باكت بطاطس موزريلا', 'باكت بطاطس كرسي'],
       items: [
         { name: 'بوكس السنجل', price: 130, desc: '2 كبدة – 1 كفتة – 1 حواوشي' },
         { name: 'بوكس الدبل', price: 250, desc: '3 كبدة – 2 كفتة – 2 حواوشي' },
@@ -435,6 +530,7 @@
       id: 'extras',
       title: 'اضافات',
       short: 'إضافة',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
+      addonsSource: true,   /* الأسعار اللي شيت الصنف بيقراها من هنا */
       items: [
         { name: 'ويسكي حلال', price: 10 },
         { name: 'باكت بطاطس', options: [ { label: 'صغير', price: 25 }, { label: 'كبير', price: 45 } ] },
@@ -449,29 +545,61 @@
 
 })(window.KEBDA = window.KEBDA || {});
 
-/* ===== js/featured.js ===== */
+/* ===== js/addons.js ===== */
 /* =========================================================================
-   «مميزة» — الأصناف اللي بتظهر في الشريط اللي فوق المنيو.
+   الإضافات — بتربط الأصناف بالإضافات اللي بتظهر جوه شيت الصنف.
 
-   كل سطر بيشاور على صنف موجود في js/menu.js (مش نسخة تانية منه):
-     { sec: 'sandwiches', item: 'كبدة اسكندراني' }
-   sec  = id القسم في js/menu.js
-   item = اسم الصنف زي ما هو مكتوب في القسم
+   مفيش أي إضافة ولا سعر مكتوب هنا: الاقتراحات بتتعرّف في js/menu.js على
+   مستوى القسم (addons) أو على مستوى الصنف (addons)، والأسعار بتتقرأ من قسم
+   «اضافات» نفسه (القسم اللي عليه addonsSource: true). يعني سعر الإضافة
+   بيتغيّر من مكان واحد بس.
 
-   الترتيب هنا هو ترتيب الظهور. شيل سطر = الصنف يختفي من الشريط.
-   لو القائمة فاضية (أو الأصناف مش موجودة) الشريط مش بيظهر خالص.
+   شكل الاقتراح في menu.js:
+     { id: 'sandwiches', ..., addons: ['مخلل', 'طحينة'], items: [ ... ] }
+     { name: 'كبدة اسكندراني', price: 30, addons: [] }   // صنف من غير إضافات
+
+   شرط: الإضافة لازم تكون في قسم الاضافات بسعر واحد (من غير options).
+   الإضافة اللي ليها أكتر من سعر (زي «باكت بطاطس» صغير/كبير) بتتجاهل هنا،
+   لأنها محتاجة اختيار حجم.
    ========================================================================= */
 
 (function (K) {
   'use strict';
 
-  K.featured = [
-    { sec: 'sandwiches', item: 'كبدة اسكندراني' },
-    { sec: 'hawawshi',   item: 'حواوشي لحمة' },
-    { sec: 'boxes',      item: 'بوكس السنجل' },
-    { sec: 'sandwiches', item: 'شيش طاووق' },
-    { sec: 'sandwiches', item: 'سجق اسكندراني' }
-  ];
+  function sourceSection() {
+    var found = null;
+    (K.menu || []).forEach(function (sec) { if (sec.addonsSource) found = sec; });
+    return found;
+  }
+
+  /* كل الإضافات المتاحة: الاسم ← { name, price } */
+  function catalog() {
+    var out = {};
+    var sec = sourceSection();
+    if (!sec) return out;
+    (sec.items || []).forEach(function (it) {
+      if (it.options) return;
+      if (typeof it.price !== 'number') return;
+      out[it.name] = { name: it.name, price: it.price };
+    });
+    return out;
+  }
+
+  /* اقتراحات صنف معيّن — بتتقرأ من المنيو وقت العرض، مش نسخة تانية */
+  function forItem(it) {
+    if (!it) return [];
+    var sec = (K.menu || [])[it._section] || null;
+    var list = (it.addons !== undefined) ? it.addons : ((sec && sec.addons) || []);
+    var cat = catalog();
+    var out = [];
+    (list || []).forEach(function (name) {
+      var a = cat[name];
+      if (a) out.push({ name: a.name, price: a.price });
+    });
+    return out;
+  }
+
+  K.addons = { catalog: catalog, forItem: forItem, source: sourceSection };
 
 })(window.KEBDA = window.KEBDA || {});
 
@@ -486,6 +614,7 @@
 
   K.state = {
     mode: K.config.delivery.enabled ? 'delivery' : 'pickup',
+    area: null,          /* id المنطقة المختارة من settings.js */
     lastWaUrl: ''
   };
 
@@ -493,7 +622,7 @@
 
 /* ===== js/cart.js ===== */
 /* =========================================================================
-   السلة — البيانات بس: الإضافة، الكمية، الحذف، الإجمالي، العيش،
+   السلة — البيانات بس: الإضافة، الكمية، الحذف، الإجمالي، العيش، الإضافات،
    والحفظ في المتصفح.
    مفيش أي كلام بيتكتب هنا؛ النصوص في strings.js، والرسالة في whatsapp.js.
    ========================================================================= */
@@ -570,9 +699,32 @@
     listeners.forEach(function (fn) { fn(); });
   }
 
+  /* ---------- الإضافات على السطر ----------
+     شكلها: [{ name: 'مخلل', price: 5, qty: 2 }]
+     سعرها بيتجمع في سعر الوحدة، فإجمالي السطر = سعر الوحدة × الكمية. */
+  function cleanAddons(list) {
+    var out = [];
+    (list || []).forEach(function (a) {
+      if (!a || !a.name || typeof a.price !== 'number') return;
+      var qty = Math.floor(Number(a.qty) || 0);
+      if (qty <= 0) return;
+      out.push({ name: a.name, price: a.price, qty: qty });
+    });
+    out.sort(function (x, y) { return x.name < y.name ? -1 : (x.name > y.name ? 1 : 0); });
+    return out;
+  }
+
+  function addonSum(list) {
+    return (list || []).reduce(function (n, a) { return n + a.price * a.qty; }, 0);
+  }
+
+  function addonKey(list) {
+    return (list || []).map(function (a) { return a.name + 'x' + a.qty; }).join(',');
+  }
+
   /* ---------- المفتاح: نفس الصنف + نفس الاختيارات = نفس السطر ---------- */
-  function keyOf(itemId, opt, bread) {
-    return itemId + '|' + (opt || '') + '|' + (bread || '');
+  function keyOf(itemId, opt, bread, addons) {
+    return itemId + '|' + (opt || '') + '|' + (bread || '') + '|' + addonKey(addons);
   }
 
   function findLine(key) {
@@ -584,11 +736,13 @@
   /* ---------- عمليات السلة ---------- */
   function add(it, sel) {
     sel = sel || {};
-    var price = it.price;
+    var base = it.price;
     if (sel.opt && it.options) {
-      it.options.forEach(function (o) { if (o.label === sel.opt) price = o.price; });
+      it.options.forEach(function (o) { if (o.label === sel.opt) base = o.price; });
     }
-    var key = keyOf(it._id, sel.opt, sel.bread);
+    var addons = cleanAddons(sel.addons);
+    var price = base + addonSum(addons);
+    var key = keyOf(it._id, sel.opt, sel.bread, addons);
     var found = findLine(key);
 
     if (found) {
@@ -601,6 +755,8 @@
         name: it.name,
         opt: sel.opt || null,
         bread: sel.bread || null,
+        addons: addons,
+        base: base,
         price: price,
         qty: 1
       });
@@ -634,12 +790,12 @@
     return (it && it._bread) ? it._bread.slice() : [];
   }
 
-  /* بيغيّر عيش سطر واحد. لو فيه سطر تاني بنفس الصنف والاختيارات بنفس العيش
-     الجديد، السطرين بيتجمعوا في سطر واحد. */
+  /* بيغيّر عيش سطر واحد. لو فيه سطر تاني بنفس الصنف والاختيارات والإضافات
+     بنفس العيش الجديد، السطرين بيتجمعوا في سطر واحد. */
   function applyBread(key, bread) {
     var line = findLine(key);
     if (!line || !line.bread || line.bread === bread) return null;
-    var newKey = keyOf(line.id, line.opt, bread);
+    var newKey = keyOf(line.id, line.opt, bread, line.addons);
     var twin = findLine(newKey);
     line.bread = bread;
     line.key = newKey;
@@ -676,6 +832,24 @@
     return changed;
   }
 
+  /* ---------- المنطقة والتوصيل ---------- */
+  function areas() {
+    return (K.settings && K.settings.delivery && K.settings.delivery.areas) || [];
+  }
+
+  function area(areaId) {
+    var out = null;
+    areas().forEach(function (a) { if (a.id === areaId) out = a; });
+    return out;
+  }
+
+  function fee(mode, areaId) {
+    if (!C.delivery.enabled || mode !== 'delivery') return 0;
+    var a = area(areaId);
+    if (a && typeof a.fee === 'number') return Number(a.fee) || 0;
+    return Number(C.delivery.fee) || 0;
+  }
+
   /* ---------- الأرقام ---------- */
   function count() {
     return lines.reduce(function (n, l) { return n + l.qty; }, 0);
@@ -685,29 +859,29 @@
     return lines.reduce(function (n, l) { return n + l.price * l.qty; }, 0);
   }
 
-  function fee(mode) {
-    if (!C.delivery.enabled || mode !== 'delivery') return 0;
-    return Number(C.delivery.fee) || 0;
-  }
-
-  function totals(mode) {
+  function totals(mode, areaId) {
     var sub = subtotal();
-    var f = fee(mode);
+    var f = fee(mode, areaId);
     return { sub: sub, fee: f, total: sub + f };
   }
 
   /* السطر اللي بيظهر تحت الإجمالي (مش شامل التوصيل) */
-  function payNote(mode) {
+  function payNote(mode, areaId) {
     if (!C.delivery.enabled || mode !== 'delivery') return '';
-    if ((Number(C.delivery.fee) || 0) > 0) return '';
+    if (fee(mode, areaId) > 0) return '';
     return C.delivery.note || '';
   }
 
   /* ---------- وصف السطر ---------- */
+  function addonLabel(a) {
+    return a.qty > 1 ? a.name + ' ×' + a.qty : a.name;
+  }
+
   function extras(line) {
     var out = [];
     if (line.opt) out.push(line.opt);
     if (line.bread) out.push(line.bread);
+    (line.addons || []).forEach(function (a) { out.push(addonLabel(a)); });
     return out;
   }
 
@@ -717,13 +891,13 @@
     return it ? it._secShort : '';
   }
 
-  /* اللي بيظهر في السلة: كبدة بالردة - وسط 100 جرام · فينو */
+  /* اللي بيظهر في السلة: كبدة بالردة - وسط 100 جرام · فينو · مخلل */
   function label(line) {
     var ex = extras(line);
     return line.name + (ex.length ? ' - ' + ex.join(' · ') : '');
   }
 
-  /* اللي بيتبعت في واتساب: كبدة بالردة (وسط 100 جرام · فينو) */
+  /* اللي بيتبعت في واتساب: كبدة بالردة (وسط 100 جرام · فينو · مخلل) */
   function waLabel(line) {
     var ex = extras(line);
     return line.name + (ex.length ? ' (' + ex.join(' · ') + ')' : '');
@@ -753,9 +927,13 @@
     subtotal: subtotal,
     totals: totals,
     payNote: payNote,
+    fee: fee,
+    area: area,
+    areas: areas,
     label: label,
     waLabel: waLabel,
     secLabel: secLabel,
+    addonLabel: addonLabel,
     breadOptions: breadOptions,
     setBread: setBread,
     toggleBread: toggleBread,
@@ -789,6 +967,7 @@
       return {
         name: typeof o.name === 'string' ? o.name : '',
         phone: typeof o.phone === 'string' ? o.phone : '',
+        area: typeof o.area === 'string' ? o.area : '',
         address: typeof o.address === 'string' ? o.address : ''
       };
     } catch (e) { return {}; }
@@ -804,6 +983,7 @@
     data = {
       name: (values && values.name) || '',
       phone: (values && values.phone) || '',
+      area: (values && values.area) || '',
       address: (values && values.address) || ''
     };
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
@@ -850,6 +1030,9 @@
         name: l.name,
         opt: l.opt,
         bread: l.bread,
+        addons: (l.addons || []).map(function (a) {
+          return { name: a.name, price: a.price, qty: a.qty };
+        }),
         price: l.price,
         qty: l.qty
       };
@@ -857,7 +1040,7 @@
     if (!lines.length) return;
     var snapshot = {
       lines: lines,
-      total: cart.totals(K.state.mode).total,
+      total: cart.totals(K.state.mode, K.state.area).total,
       count: cart.count(),
       at: Date.now()
     };
@@ -878,7 +1061,7 @@
       var item = cart.item(line.id);
       if (!item) return; /* الصنف اتشال من المنيو */
       for (var i = 0; i < (line.qty || 1); i++) {
-        cart.add(item, { opt: line.opt, bread: line.bread });
+        cart.add(item, { opt: line.opt, bread: line.bread, addons: line.addons });
         restored += 1;
       }
     });
@@ -902,7 +1085,7 @@
   var T = K.text.wa;
   var cur = C.currency;
 
-  /* order = { name, phone, address, notes, mode } */
+  /* order = { name, phone, area, areaName, address, notes, mode } */
   function build(order) {
     var out = [];
     out.push(T.header(C.name));
@@ -913,19 +1096,24 @@
       group.lines.forEach(function (l) {
         n += 1;
         out.push(T.line(n, K.cart.waLabel(l), l.qty, l.price * l.qty, cur));
+        /* الإضافات بسعرها تحت السطر، عشان المطبخ يشوفها لوحدها */
+        (l.addons || []).forEach(function (a) {
+          out.push(T.addon(a.name, a.qty, a.price * a.qty * l.qty, cur));
+        });
       });
     });
 
-    var t = K.cart.totals(order.mode);
+    var t = K.cart.totals(order.mode, order.area);
     out.push(T.divider);
     out.push(T.total(t.total, cur));
-    var note = K.cart.payNote(order.mode);
+    var note = K.cart.payNote(order.mode, order.area);
     if (note) out.push(T.warn + note);
     out.push(T.divider);
 
     out.push(T.modeLabel + (order.mode === 'delivery' ? T.modeDelivery : T.modePickup));
     out.push(T.name + order.name);
     out.push(T.phone + order.phone);
+    if (order.mode === 'delivery' && order.areaName) out.push(T.area + order.areaName);
     if (order.mode === 'delivery' && order.address) out.push(T.address + order.address);
     if (order.notes) out.push(T.notes + order.notes);
     out.push('');
@@ -945,7 +1133,7 @@
 
 /* ===== js/validate.js ===== */
 /* =========================================================================
-   فحص بيانات الطلب — الاسم، رقم الموبايل، والعنوان.
+   فحص بيانات الطلب — الاسم، رقم الموبايل، المنطقة، والعنوان.
    كل قواعد الفحص هنا؛ رسايل الخطأ في strings.js تحت text.errors.
    ========================================================================= */
 
@@ -975,19 +1163,28 @@
     return MOBILE.test(normPhone(v)) ? '' : T.errors.phone;
   }
 
+  /* المنطقة مطلوبة في التوصيل بس، وبس لما يكون فيه مناطق معرّفة في settings.js */
+  function area(v, mode) {
+    if (mode !== 'delivery') return '';
+    var list = (K.settings && K.settings.delivery && K.settings.delivery.areas) || [];
+    if (!list.length) return '';
+    return v ? '' : T.errors.area;
+  }
+
   function address(v, mode) {
     if (mode !== 'delivery') return '';
     return String(v || '').trim().length >= 6 ? '' : T.errors.address;
   }
 
-  /* بيرجع { ok, errors:{name, phone, address} } */
+  /* بيرجع { ok, errors:{name, phone, area, address} } */
   function order(values, mode) {
     var errors = {
       name: name(values.name),
       phone: phone(values.phone),
+      area: area(values.area, mode),
       address: address(values.address, mode)
     };
-    var ok = !errors.name && !errors.phone && !errors.address;
+    var ok = !errors.name && !errors.phone && !errors.area && !errors.address;
     return { ok: ok, errors: errors };
   }
 
@@ -995,6 +1192,7 @@
     normPhone: normPhone,
     name: name,
     phone: phone,
+    area: area,
     address: address,
     order: order
   };
@@ -1157,7 +1355,7 @@
 /* ===== js/ui/menu.js ===== */
 /* =========================================================================
    المنيو على الصفحة — الكروت، البحث، فلتر الأقسام، سطر الصنف،
-   وشيت الاختيار (الحجم / العيش).
+   وشيت الاختيار (الحجم / العيش / الإضافات).
    ========================================================================= */
 
 (function (K) {
@@ -1170,7 +1368,7 @@
   var norm = K.arabic.norm;
 
   var pickItem = null;
-  var pick = { opt: null, bread: null };
+  var pick = { opt: null, bread: null, addons: {} };
 
   var filters = {};   /* قسم مفعّل: filters['pasta-red'] = true */
 
@@ -1193,6 +1391,11 @@
   var query = '';     /* نص البحث زي ما العميل كتبه */
   var total = 0;      /* عدد الأصناف كلها */
   var bound = false;
+
+  /* ---------- الإضافات (من بيانات المنيو نفسها) ---------- */
+  function addonsFor(it) {
+    return (K.addons && K.addons.forItem) ? K.addons.forItem(it) : [];
+  }
 
   /* ---------- بناء المنيو ---------- */
   function render() {
@@ -1242,9 +1445,13 @@
     apply();
   }
 
-  /* ---------- سطر الصنف ---------- */
+  /* ---------- سطر الصنف ----------
+     سطر الصنف بيفتح الشيت (حجم/عيش/إضافات)، وزرار + بيضيف على طول.
+     الصنف اللي مالوش اختيارات خالص: الاتنين بيضيفوا على طول. */
   function itemRow(it) {
     var li = ui.el('li');
+    var wrap = ui.el('div', 'item-wrap');
+
     var row = ui.el('button', 'item');
     row.type = 'button';
     row.setAttribute('data-id', it._id);
@@ -1264,19 +1471,26 @@
     if (it.desc) body.appendChild(ui.el('span', 'item-desc', it.desc));
 
     if (it.options) body.appendChild(priceRow(it));
+    if (addonsFor(it).length) body.appendChild(addonsHint());
 
     row.appendChild(body);
-    var add = ui.el('span', 'add', '+');
-    add.setAttribute('aria-hidden', 'true');
-    row.appendChild(add);
-    row.setAttribute('aria-label', T.addAria(it._label));
+    row.setAttribute('aria-label', T.openAria(it._label));
 
     row.addEventListener('click', function () {
+      if (it.options || addonsFor(it).length) openPicker(it);
+      else quickAdd(it);
+    });
+
+    var add = ui.btn('+', 'add');
+    add.setAttribute('aria-label', T.addAria(it._label));
+    add.addEventListener('click', function () {
       if (it.options) openPicker(it);
       else quickAdd(it);
     });
 
-    li.appendChild(row);
+    wrap.appendChild(row);
+    wrap.appendChild(add);
+    li.appendChild(wrap);
     return li;
   }
 
@@ -1293,6 +1507,13 @@
       box.appendChild(pp);
     });
     return box;
+  }
+
+  /* سطر صغير تحت الصنف يقول إن ليه إضافات */
+  function addonsHint() {
+    var s = ui.el('span', 'item-addons', T.addons.title);
+    s.setAttribute('aria-hidden', 'true');
+    return s;
   }
 
   function defaultBread(it) {
@@ -1451,7 +1672,7 @@
       ui.$$('.item', card).forEach(function (row) {
         var it = cart.items[row.getAttribute('data-id')];
         var ok = secOK && (!q || (it && it._search.indexOf(q) !== -1));
-        row.parentNode.classList.toggle('hide', !ok);
+        row.parentNode.parentNode.classList.toggle('hide', !ok);
         if (ok) visible += 1;
       });
 
@@ -1514,7 +1735,8 @@
     pickItem = it;
     pick = {
       opt: null,
-      bread: it._bread ? breadFor(it) : null
+      bread: it._bread ? breadFor(it) : null,
+      addons: {}
     };
 
     ui.$('#pickTitle').textContent = it._label;
@@ -1524,6 +1746,10 @@
       box.appendChild(group(T.picker.bread, it._bread.map(function (b) { return { label: b }; }), 'bread', pick.bread));
     }
     if (it.options) box.appendChild(group(T.picker.size, it.options, 'opt', null));
+
+    var extras = addonsFor(it);
+    if (extras.length) box.appendChild(addonGroup(extras));
+
     updateAddButton();
 
     ui.$('#pickAdd').textContent = T.picker.add;
@@ -1553,12 +1779,99 @@
     return g;
   }
 
+  /* ---------- الإضافات: صف لكل إضافة + عدّاد صغير ---------- */
+  function addonGroup(list) {
+    var g = ui.el('div', 'pick-group pick-addons');
+    var head = ui.el('p', 'pick-label');
+    head.appendChild(ui.el('span', null, T.addons.title));
+    head.appendChild(ui.el('small', 'pick-label-opt', T.addons.optional));
+    g.appendChild(head);
+
+    list.forEach(function (a) {
+      var row = ui.el('div', 'addon-row');
+
+      var txt = ui.el('span', 'addon-txt');
+      txt.appendChild(ui.el('span', 'addon-name', a.name));
+      txt.appendChild(ui.el('em', 'addon-price', '+ ' + a.price + ' ' + C.currency));
+      row.appendChild(txt);
+
+      var step = ui.el('div', 'addon-step');
+      var minus = ui.btn('−', 'addon-btn', function () { bumpAddon(a, -1); });
+      minus.setAttribute('aria-label', T.addons.minus(a.name));
+      minus.setAttribute('data-addon', a.name);
+      minus.setAttribute('data-dir', '-');
+
+      var qty = ui.el('span', 'addon-qty', '0');
+      qty.setAttribute('data-addon', a.name);
+
+      var plus = ui.btn('+', 'addon-btn', function () { bumpAddon(a, 1); });
+      plus.setAttribute('aria-label', T.addons.plus(a.name));
+      plus.setAttribute('data-addon', a.name);
+      plus.setAttribute('data-dir', '+');
+
+      step.appendChild(minus);
+      step.appendChild(qty);
+      step.appendChild(plus);
+      row.appendChild(step);
+      g.appendChild(row);
+    });
+
+    return g;
+  }
+
+  function bumpAddon(a, delta) {
+    var now = (pick.addons[a.name] || 0) + delta;
+    if (now < 0) now = 0;
+    pick.addons[a.name] = now;
+
+    var qtyEl = ui.$('#pickOptions .addon-qty[data-addon="' + a.name + '"]');
+    if (qtyEl) qtyEl.textContent = String(now);
+
+    var minus = ui.$('#pickOptions .addon-btn[data-addon="' + a.name + '"][data-dir="-"]');
+    if (minus) minus.classList.toggle('off', now === 0);
+
+    if (delta > 0 && now === 1) ui.toast(T.addons.added(a.name));
+    if (delta < 0 && now === 0) ui.toast(T.addons.removed(a.name));
+
+    updateAddButton();
+  }
+
+  function addonTotal() {
+    var sum = 0;
+    Object.keys(pick.addons).forEach(function (name) {
+      var qty = pick.addons[name] || 0;
+      if (!qty) return;
+      var it = pickItem;
+      addonsFor(it).forEach(function (a) { if (a.name === name) sum += a.price * qty; });
+    });
+    return sum;
+  }
+
+  function unitPrice() {
+    if (!pickItem) return 0;
+    var base = 0;
+    if (pickItem.options) {
+      pickItem.options.forEach(function (o) { if (o.label === pick.opt) base = o.price; });
+    } else {
+      base = pickItem.price || 0;
+    }
+    return base + addonTotal();
+  }
+
   function updateAddButton() {
     var btn = ui.$('#pickAdd');
     var needSize = pickItem && pickItem.options && !pick.opt;
     var needBread = pickItem && pickItem._bread && !pick.bread;
     btn.disabled = !!(needSize || needBread);
     btn.textContent = needBread ? T.picker.needBread : (needSize ? T.picker.needSize : T.picker.add);
+
+    /* سطر الإجمالي جوه الشيت (بيبان بس لما فيه إضافات) */
+    var sum = ui.$('#pickSum');
+    if (!sum) return;
+    var hasAddons = pickItem && addonsFor(pickItem).length > 0;
+    if (!hasAddons) { sum.hidden = true; sum.textContent = ''; return; }
+    sum.hidden = false;
+    sum.textContent = T.addons.sum(unitPrice(), C.currency);
   }
 
   function closePicker() {
@@ -1569,7 +1882,15 @@
   function confirmPick() {
     if (!pickItem) return;
     var it = pickItem;
-    var sel = { opt: pick.opt, bread: pick.bread };
+    var addons = [];
+    Object.keys(pick.addons).forEach(function (name) {
+      var qty = pick.addons[name] || 0;
+      if (!qty) return;
+      addonsFor(it).forEach(function (a) {
+        if (a.name === name) addons.push({ name: a.name, price: a.price, qty: qty });
+      });
+    });
+    var sel = { opt: pick.opt, bread: pick.bread, addons: addons };
     closePicker();
     cart.add(it, sel);
     ui.toast(T.toast.added);
@@ -1627,13 +1948,13 @@
 
   /* ---------- الشريط اللي تحت ---------- */
   function renderBar() {
-    var t = cart.totals(state.mode);
+    var t = cart.totals(state.mode, state.area);
     var n = cart.count();
     var bar = ui.$('#cartbar');
 
     ui.$('#cartCount').textContent = n;
     ui.$('#cartTotal').textContent = t.total + ' ' + cur;
-    ui.$('#cartSub').textContent = n ? (n === 1 ? T.cartBar.one : T.cartBar.many(n)) : T.cartBar.empty;
+    ui.$('#cartSub').textContent = n ? T.items(n) : T.cartBar.empty;
     bar.classList.toggle('show', n > 0);
     bar.setAttribute('aria-hidden', n ? 'false' : 'true');
   }
@@ -1669,6 +1990,9 @@
     if (line.opt) meta.push(line.opt);
     if (meta.length) main.appendChild(ui.el('div', 'cl-meta', meta.join(' · ')));
 
+    /* الإضافات: سطر تابع بيوضّح كل إضافة وسعرها */
+    if (line.addons && line.addons.length) main.appendChild(addonLine(line));
+
     main.appendChild(ui.el('div', 'cl-price', line.qty + ' × ' + line.price + ' ' + cur));
 
     /* العيش: بيتغيّر من هنا لكل سطر لوحده */
@@ -1696,6 +2020,17 @@
     return row;
   }
 
+  /* «إضافات: مخلل +5 · طحينة ×2 +10» */
+  function addonLine(line) {
+    var parts = line.addons.map(function (a) {
+      return cart.addonLabel(a) + ' +' + (a.price * a.qty);
+    });
+    var box = ui.el('div', 'cl-addons');
+    box.appendChild(ui.el('span', 'cl-addons-label', T.cart.addons));
+    box.appendChild(ui.el('span', null, parts.join(' · ')));
+    return box;
+  }
+
   /* زرار العيش: فينو ⇄ بلدي على السطر ده بس */
   function breadBtn(line) {
     var opts = cart.breadOptions(line.id);
@@ -1719,7 +2054,7 @@
 
   /* ---------- الإجمالي ---------- */
   function renderTotals() {
-    var t = cart.totals(state.mode);
+    var t = cart.totals(state.mode, state.area);
     var box = ui.$('#cartTotals');
     box.innerHTML = '';
 
@@ -1731,7 +2066,7 @@
     total.appendChild(ui.el('b', null, t.total + ' ' + cur));
     box.appendChild(total);
 
-    var note = cart.payNote(state.mode);
+    var note = cart.payNote(state.mode, state.area);
     if (note) box.appendChild(ui.el('div', 'pay-note', note));
   }
 
@@ -1744,13 +2079,13 @@
 
   /* ---------- ملخص الطلب جوه شاشة البيانات ---------- */
   function renderOrderSum() {
-    var t = cart.totals(state.mode);
+    var t = cart.totals(state.mode, state.area);
     var n = cart.count();
     var box = ui.$('#orderSum');
     if (!box) return;
     box.innerHTML = '';
 
-    box.appendChild(row(n === 1 ? T.form.itemsOne : T.form.itemsMany(n), t.sub + ' ' + cur));
+    box.appendChild(row(T.items(n), t.sub + ' ' + cur));
     if (t.fee > 0) box.appendChild(row(T.cart.fee, t.fee + ' ' + cur));
 
     var total = ui.el('div', 'row total');
@@ -1758,7 +2093,7 @@
     total.appendChild(ui.el('b', null, t.total + ' ' + cur));
     box.appendChild(total);
 
-    var note = cart.payNote(state.mode);
+    var note = cart.payNote(state.mode, state.area);
     if (note) box.appendChild(ui.el('div', 'pay-note', note));
   }
 
@@ -1768,8 +2103,8 @@
 
 /* ===== js/ui/checkout.js ===== */
 /* =========================================================================
-   شاشة بيانات الطلب — التوصيل/الاستلام، الحقول، الفحص، إرسال واتساب،
-   وشاشة التمام.
+   شاشة بيانات الطلب — التوصيل/الاستلام، المنطقة، الحقول، الفحص، إرسال
+   واتساب، وشاشة التمام.
    ========================================================================= */
 
 (function (K) {
@@ -1790,6 +2125,93 @@
     });
     ui.$('#sheet').scrollTop = 0;
     if (name === 'checkout' && K.analytics) K.analytics.track(K.analytics.steps.checkoutOpened);
+    renderBranches();
+  }
+
+  /* ---------- المنطقة ---------- */
+  function areas() { return cart.areas(); }
+
+  function areaById(id) { return cart.area(id); }
+
+  function renderAreas() {
+    var sel = ui.$('#fArea');
+    var wrap = ui.$('#w-area');
+    var list = areas();
+    if (!sel || !wrap) return;
+
+    sel.innerHTML = '';
+    if (!list.length) {
+      /* مفيش مناطق معرّفة: الحقل بيختفي والعنوان التفصيلي لوحده */
+      wrap.hidden = true;
+      state.area = null;
+      return;
+    }
+
+    var ph = ui.el('option', null, T.area.ph);
+    ph.value = '';
+    sel.appendChild(ph);
+
+    list.forEach(function (a) {
+      var o = ui.el('option', null, a.name);
+      o.value = a.id;
+      sel.appendChild(o);
+    });
+
+    sel.value = state.area || '';
+    updateAreaNote();
+  }
+
+  function updateAreaNote() {
+    var note = ui.$('#areaNote');
+    if (!note) return;
+    var a = areaById(state.area);
+    var parts = [];
+    if (a && a.eta) parts.push(T.area.eta(a.eta));
+    if (a && Number(a.fee) > 0) parts.push(T.area.fee(a.fee, C.currency));
+    note.textContent = parts.length ? T.area.note(parts) : '';
+    note.hidden = !parts.length;
+  }
+
+  function setArea(id) {
+    state.area = id || null;
+    var sel = ui.$('#fArea');
+    if (sel && sel.value !== (id || '')) sel.value = id || '';
+    updateAreaNote();
+    ui.cart.render();
+  }
+
+  /* ---------- كارت الفرع (استلام من الفرع) ---------- */
+  function fillBranch(box) {
+    if (!box) return;
+    box.innerHTML = '';
+
+    box.appendChild(ui.el('p', 'bc-title', T.branch.title));
+    box.appendChild(ui.el('p', 'bc-addr', C.address));
+    box.appendChild(ui.el('p', 'bc-line', T.branch.hours(C.hours.text)));
+
+    var phones = (C.phones || []).join(' · ');
+    if (phones) box.appendChild(ui.el('p', 'bc-line', T.branch.phones(phones)));
+
+    var map = ui.el('a', 'btn btn-red btn-block bc-map', T.branch.map);
+    map.href = C.mapsUrl || '#';
+    map.target = '_blank';
+    map.rel = 'noopener';
+    box.appendChild(map);
+  }
+
+  function renderBranches() {
+    var pickup = state.mode === 'pickup';
+    var inCheckout = ui.$('#branchCard');
+    var inDone = ui.$('#doneBranch');
+
+    if (inCheckout) {
+      inCheckout.hidden = !pickup;
+      if (pickup) fillBranch(inCheckout);
+    }
+    if (inDone) {
+      inDone.hidden = !pickup;
+      if (pickup) fillBranch(inDone);
+    }
   }
 
   /* ---------- النصوص الثابتة في الشاشة ---------- */
@@ -1809,6 +2231,7 @@
     ui.$('#labelMode').textContent = T.form.mode;
     ui.$('#modeDelivery').textContent = T.form.delivery;
     ui.$('#modePickup').textContent = T.form.pickup;
+    ui.$('#labelArea').textContent = T.area.label;
     ui.$('#fAddress').placeholder = T.form.addressPh;
     ui.$('#labelNotes').textContent = T.form.notes;
     ui.$('#notesOptional').textContent = T.form.notesOptional;
@@ -1831,8 +2254,18 @@
     ui.$$('#modePills .pill-btn').forEach(function (b) {
       b.classList.toggle('is-on', b.getAttribute('data-mode') === mode);
     });
-    ui.$('#labelAddress').textContent = mode === 'delivery' ? T.form.address : T.form.addressOptional;
-    if (mode === 'pickup') setErr('address', '');
+
+    var delivery = mode === 'delivery';
+    ui.$('#labelAddress').textContent = delivery ? T.form.addressDetail : T.form.addressOptional;
+
+    var areaWrap = ui.$('#w-area');
+    if (areaWrap) areaWrap.hidden = !delivery || !areas().length;
+
+    if (!delivery) {
+      setErr('address', '');
+      setErr('area', '');
+    }
+    renderBranches();
     ui.cart.render();
   }
 
@@ -1846,14 +2279,17 @@
   }
 
   function clearErrors() {
-    ['name', 'phone', 'address'].forEach(function (f) { setErr(f, ''); });
+    ['name', 'phone', 'area', 'address'].forEach(function (f) { setErr(f, ''); });
   }
 
   /* ---------- قراءة الفورم ---------- */
   function values() {
+    var a = areaById(state.area);
     return {
       name: ui.$('#fName').value.trim(),
       phone: K.validate.normPhone(ui.$('#fPhone').value),
+      area: state.area || '',
+      areaName: a ? a.name : '',
       address: ui.$('#fAddress').value.trim(),
       notes: ui.$('#fNotes').value.trim(),
       mode: state.mode
@@ -1895,12 +2331,26 @@
   /* ---------- ربط الأحداث ---------- */
   function init() {
     renderTexts();
+    renderAreas();
+
+    /* المنطقة المحفوظة على جهاز العميل */
+    var saved = (K.customer && K.customer.get()) || {};
+    if (saved.area && areaById(saved.area)) setArea(saved.area);
+
     setMode(state.mode);
 
     ui.$('#modePills').addEventListener('click', function (e) {
       var b = e.target.closest('.pill-btn');
       if (b) setMode(b.getAttribute('data-mode'));
     });
+
+    var areaSel = ui.$('#fArea');
+    if (areaSel) {
+      areaSel.addEventListener('change', function () {
+        setArea(this.value);
+        setErr('area', '');
+      });
+    }
 
     ui.$('#orderForm').addEventListener('submit', submit);
 
@@ -1926,7 +2376,7 @@
     });
   }
 
-  K.ui.checkout = { init: init, showView: showView, setMode: setMode };
+  K.ui.checkout = { init: init, showView: showView, setMode: setMode, setArea: setArea };
 
 })(window.KEBDA = window.KEBDA || {});
 

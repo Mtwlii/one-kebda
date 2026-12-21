@@ -19,6 +19,7 @@
       return {
         name: typeof o.name === 'string' ? o.name : '',
         phone: typeof o.phone === 'string' ? o.phone : '',
+        area: typeof o.area === 'string' ? o.area : '',
         address: typeof o.address === 'string' ? o.address : ''
       };
     } catch (e) { return {}; }
@@ -34,6 +35,7 @@
     data = {
       name: (values && values.name) || '',
       phone: (values && values.phone) || '',
+      area: (values && values.area) || '',
       address: (values && values.address) || ''
     };
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}

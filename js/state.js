@@ -8,6 +8,7 @@
 
   K.state = {
     mode: K.config.delivery.enabled ? 'delivery' : 'pickup',
+    area: null,          /* id المنطقة المختارة من settings.js */
     lastWaUrl: ''
   };
 

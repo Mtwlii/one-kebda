@@ -1,5 +1,5 @@
 /* =========================================================================
-   فحص بيانات الطلب — الاسم، رقم الموبايل، والعنوان.
+   فحص بيانات الطلب — الاسم، رقم الموبايل، المنطقة، والعنوان.
    كل قواعد الفحص هنا؛ رسايل الخطأ في strings.js تحت text.errors.
    ========================================================================= */
 
@@ -29,19 +29,28 @@
     return MOBILE.test(normPhone(v)) ? '' : T.errors.phone;
   }
 
+  /* المنطقة مطلوبة في التوصيل بس، وبس لما يكون فيه مناطق معرّفة في settings.js */
+  function area(v, mode) {
+    if (mode !== 'delivery') return '';
+    var list = (K.settings && K.settings.delivery && K.settings.delivery.areas) || [];
+    if (!list.length) return '';
+    return v ? '' : T.errors.area;
+  }
+
   function address(v, mode) {
     if (mode !== 'delivery') return '';
     return String(v || '').trim().length >= 6 ? '' : T.errors.address;
   }
 
-  /* بيرجع { ok, errors:{name, phone, address} } */
+  /* بيرجع { ok, errors:{name, phone, area, address} } */
   function order(values, mode) {
     var errors = {
       name: name(values.name),
       phone: phone(values.phone),
+      area: area(values.area, mode),
       address: address(values.address, mode)
     };
-    var ok = !errors.name && !errors.phone && !errors.address;
+    var ok = !errors.name && !errors.phone && !errors.area && !errors.address;
     return { ok: ok, errors: errors };
   }
 
@@ -49,6 +58,7 @@
     normPhone: normPhone,
     name: name,
     phone: phone,
+    area: area,
     address: address,
     order: order
   };

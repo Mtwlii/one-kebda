@@ -2,6 +2,7 @@
    كل الكلام اللي العميل بيقراه على الموقع. عدّل النص من هنا وبس.
 
    كل عنصر من المنيو في menu.js. كل رقم/عنوان/موعد في config.js.
+   مناطق التوصيل وأسعارها في settings.js.
    ========================================================================= */
 
 (function (K) {
@@ -39,8 +40,17 @@
       return '© ' + new Date().getFullYear() + ' Eng Metwaly Mohamed';
     },
 
+    /* ---------- عدد الأصناف (جمع عربي صح) ---------- */
+    items: function (n) {
+      if (n === 1) return 'صنف واحد';
+      if (n === 2) return 'صنفين';
+      if (n >= 3 && n <= 10) return n + ' أصناف';
+      return n + ' صنف';
+    },
+
     /* ---------- سطر الصنف ---------- */
     addAria: function (name) { return 'أضف ' + name; },
+    openAria: function (name) { return 'افتح ' + name + ' — اختار الحجم أو الإضافات'; },
 
     /* ---------- شريط «مميزة» ---------- */
     featured: {
@@ -72,12 +82,21 @@
       aria: function (b) { return 'غيّر العيش — دلوقتي ' + b; }
     },
 
+    /* ---------- الإضافات جوه شيت الصنف ---------- */
+    addons: {
+      title: 'اضافات',
+      optional: '(اختياري)',
+      minus: function (name) { return 'قلّل ' + name; },
+      plus: function (name) { return 'زوّد ' + name; },
+      sum: function (total, cur) { return 'الإجمالي: ' + total + ' ' + cur; },
+      added: function (name) { return 'اتضافت: ' + name + ' ✓'; },
+      removed: function (name) { return 'اتشالت: ' + name; }
+    },
+
     /* ---------- شريط السلة ---------- */
     cartBar: {
       show: 'عرض السلة',
-      empty: 'السلة فاضية',
-      one: 'صنف واحد',
-      many: function (n) { return n + ' أصناف'; }
+      empty: 'السلة فاضية'
     },
 
     /* ---------- شيت السلة ---------- */
@@ -90,6 +109,7 @@
       subtotal: 'المجموع',
       fee: 'التوصيل',
       total: 'الإجمالي',
+      addons: 'إضافات:',
       toCheckout: 'متابعة الطلب',
       remove: 'حذف',
       decrease: 'تقليل',
@@ -105,6 +125,24 @@
       needSize: 'اختار الحجم الأول'
     },
 
+    /* ---------- المنطقة والتوصيل ---------- */
+    area: {
+      label: 'المنطقة',
+      ph: 'اختار المنطقة',
+      note: function (parts) { return parts.join(' · '); },
+      eta: function (v) { return 'وقت التوصيل التقريبي: ' + v; },
+      fee: function (v, cur) { return 'رسوم التوصيل: ' + v + ' ' + cur; },
+      free: 'التوصيل مجاني'
+    },
+
+    /* ---------- استلام من الفرع ---------- */
+    branch: {
+      title: 'استلام من الفرع',
+      map: 'افتح موقع الفرع على الخريطة',
+      hours: function (v) { return 'المواعيد: ' + v; },
+      phones: function (v) { return 'الأرقام: ' + v; }
+    },
+
     /* ---------- فورم الطلب ---------- */
     form: {
       title: 'بيانات الطلب',
@@ -117,20 +155,20 @@
       delivery: 'توصيل',
       pickup: 'استلام من الفرع',
       address: 'العنوان',
+      addressDetail: 'العنوان التفصيلي',
       addressOptional: 'العنوان (اختياري – لو حابب تدلنا)',
       addressPh: 'الشارع، رقم العمارة، الدور، علامة مميزة',
       notes: 'ملاحظات',
       notesOptional: '(اختياري)',
       notesPh: 'مثلاً: من غير شطة، الساندوتشات سخنة...',
-      send: 'إرسال الطلب على واتساب',
-      itemsOne: '1 صنف',
-      itemsMany: function (n) { return n + ' صنف'; }
+      send: 'إرسال الطلب على واتساب'
     },
 
     /* ---------- رسايل الخطأ ---------- */
     errors: {
       name: 'اكتب اسمك عشان نعرف ننادي عليك',
       phone: 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015',
+      area: 'اختار المنطقة اللي نوصّل لها الأول',
       address: 'اكتب العنوان بالتفصيل عشان الطلب يوصلك',
       emptyCart: 'السلة فاضية'
     },
@@ -140,7 +178,7 @@
     /* ---------- ذاكرة العميل (اطلب نفس الطلب / مسح بياناتي) ---------- */
     memory: {
       repeat: 'اطلب نفس الطلب',
-      repeatSub: function (n, total, cur) { return n + ' أصناف · ' + total + ' ' + cur; },
+      repeatSub: function (n, total, cur) { return K.text.items(n) + ' · ' + total + ' ' + cur; },
       clear: 'مسح بياناتي',
       cleared: 'تم مسح بياناتك من الجهاز'
     },
@@ -161,6 +199,9 @@
       line: function (n, label, qty, sum, cur) {
         return n + '. ' + label + ' × ' + qty + ' = ' + sum + ' ' + cur;
       },
+      addon: function (name, qty, sum, cur) {
+        return '   ↳ ' + name + (qty > 1 ? ' × ' + qty : '') + ' = ' + sum + ' ' + cur;
+      },
       total: function (total, cur) { return '*الإجمالي: ' + total + ' ' + cur + '*'; },
       warn: '⚠️ ',
       modeLabel: '*طريقة الاستلام:* ',
@@ -168,6 +209,7 @@
       modePickup: 'استلام من الفرع',
       name: '*الاسم:* ',
       phone: '*الموبايل:* ',
+      area: '*المنطقة:* ',
       address: '*العنوان:* ',
       notes: '*ملاحظات:* ',
       stamp: function (d) {
