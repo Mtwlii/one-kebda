@@ -99,7 +99,7 @@
       id: 'boxes',
       title: 'بوكسات',
       short: 'بوكس',   /* الاسم المختصر اللي بيتحط بعد اسم الصنف لو متكرر */
-      addons: ['باكت بطاطس موزريلا', 'باكت بطاطس كرسي'],
+      addons: ['باكت بطاطس موزريلا', 'باكت بطاطس كرسبي'],
       items: [
         { name: 'بوكس السنجل', price: 130, desc: '2 كبدة – 1 كفتة – 1 حواوشي' },
         { name: 'بوكس الدبل', price: 250, desc: '3 كبدة – 2 كفتة – 2 حواوشي' },
@@ -133,7 +133,7 @@
         { name: 'بانيه', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
         { name: 'استربس', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 80 } ] },
         { name: 'كوردن بلو', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 80 } ] },
-        { name: 'كرسي', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
+        { name: 'كرسبي', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
         { name: 'شيش طاووق', price: 100 },
         { name: 'سوسيس', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
         { name: 'سجق جريل', options: [ { label: 'صغير', price: 50 }, { label: 'كبير', price: 75 } ] },
@@ -171,7 +171,7 @@
         { name: 'ويسكي حلال', price: 10 },
         { name: 'باكت بطاطس', options: [ { label: 'صغير', price: 25 }, { label: 'كبير', price: 45 } ] },
         { name: 'باكت بطاطس موزريلا', price: 35 },
-        { name: 'باكت بطاطس كرسي', price: 45 },
+        { name: 'باكت بطاطس كرسبي', price: 45 },
         { name: 'مخلل', price: 5 },
         { name: 'طحينة', price: 5 }
       ]
