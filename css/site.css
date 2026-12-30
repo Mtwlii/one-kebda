@@ -1048,3 +1048,19 @@ span.cl-bread{background:#f4f4f4; border-color:#ddd; color:#666; cursor:default}
   text-underline-offset:3px;
   cursor:pointer;
 }
+
+/* ---------- صورة القسم ---------- */
+.sec-img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:2/1;
+  object-fit:contain;
+  margin:6px 0 12px;
+  border-radius:14px;
+  background:linear-gradient(180deg,#fffdf8 0%,#fdf2e0 100%);
+  border:1px solid rgba(0,0,0,.05);
+}
+@media (min-width:640px){
+  .sec-img{margin:8px 0 14px; border-radius:16px}
+}
