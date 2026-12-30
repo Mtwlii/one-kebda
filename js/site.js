@@ -1,4 +1,4 @@
-/* js/site.js — اتولدت بـ node tools/bundle.mjs (2026-12-21 23:51 UTC).
+/* js/site.js — اتولدت بـ node tools/bundle.mjs (2026-12-30 19:40 UTC).
    عدّل في css/ و js/ وبعدين شغّل الأمر تاني. متعدّلش الملف ده بإيدك. */
 
 /* ===== js/arabic.js ===== */
@@ -122,7 +122,12 @@
   K.settings = {
 
     delivery: {
-      /* مفيش مناطق ولا رسوم توصيل: الإجمالي من غير توصيل، والسطر «غير شامل التوصيل» تحت الإجمالي. */
+      /* مفيش مناطق ولا رسوم توصيل — بقرار صاحب المطعم:
+         الإجمالي بيظهر للعميل من غير توصيل، والسطر «غير شامل التوصيل»
+         (config.delivery.note) بيفضل تحت الإجمالي وفي رسالة الواتساب.
+         القايمة فاضية = شاشة التوصيل بتطلب العنوان التفصيلي بس، والرسوم
+         بترجع لـ config.delivery.fee (٠). لو رجع يطلب مناطق بعدين، ضيفها
+         هنا بنفس الشكل: { id, name, fee, eta } — والواجهة هتظهر لوحدها. */
       areas: []
     }
 
@@ -1416,6 +1421,28 @@
     return (K.addons && K.addons.forItem) ? K.addons.forItem(it) : [];
   }
 
+  /* ---------- صور الأقسام ----------
+     صورة واحدة لكل قسم بتظهر جوه الكارت تحت الشريط، مقاس موحد ٢:١ */
+  var SEC_IMG = {
+    'sandwiches': 'assets/sandwiches.webp',
+    'hawawshi': 'assets/hawawshi.webp',
+    'pasta-white': 'assets/pasta-white.webp',
+    'pasta-red': 'assets/pasta-red.webp'
+  };
+
+  function sectionImage(sec) {
+    var src = SEC_IMG[sec.id];
+    if (!src) return null;
+    var im = ui.el('img', 'sec-img');
+    im.src = src;
+    im.alt = sec.title;
+    im.loading = 'lazy';
+    im.decoding = 'async';
+    im.width = 560;
+    im.height = 280;
+    return im;
+  }
+
   /* ---------- بناء المنيو ---------- */
   function render() {
     var nav = ui.$('#cats');
@@ -1436,6 +1463,8 @@
       ribbon.appendChild(ui.el('span', null, sec.title));
       head.appendChild(ribbon);
       card.appendChild(head);
+      var secImg = sectionImage(sec);
+      if (secImg) card.appendChild(secImg);
 
       var note = sec.note || '';
       if (sec.bread) note = (note ? note + ' · ' : '') + T.bread.sectionNote(defaultBread({ _bread: sec.bread }));
