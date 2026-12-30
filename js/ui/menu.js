@@ -42,6 +42,28 @@
     return (K.addons && K.addons.forItem) ? K.addons.forItem(it) : [];
   }
 
+  /* ---------- صور الأقسام ----------
+     صورة واحدة لكل قسم بتظهر جوه الكارت تحت الشريط، مقاس موحد ٢:١ */
+  var SEC_IMG = {
+    'sandwiches': 'assets/sandwiches.webp',
+    'hawawshi': 'assets/hawawshi.webp',
+    'pasta-white': 'assets/pasta-white.webp',
+    'pasta-red': 'assets/pasta-red.webp'
+  };
+
+  function sectionImage(sec) {
+    var src = SEC_IMG[sec.id];
+    if (!src) return null;
+    var im = ui.el('img', 'sec-img');
+    im.src = src;
+    im.alt = sec.title;
+    im.loading = 'lazy';
+    im.decoding = 'async';
+    im.width = 560;
+    im.height = 280;
+    return im;
+  }
+
   /* ---------- بناء المنيو ---------- */
   function render() {
     var nav = ui.$('#cats');
@@ -62,6 +84,8 @@
       ribbon.appendChild(ui.el('span', null, sec.title));
       head.appendChild(ribbon);
       card.appendChild(head);
+      var secImg = sectionImage(sec);
+      if (secImg) card.appendChild(secImg);
 
       var note = sec.note || '';
       if (sec.bread) note = (note ? note + ' · ' : '') + T.bread.sectionNote(defaultBread({ _bread: sec.bread }));
